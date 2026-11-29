@@ -403,10 +403,41 @@ function smoothPoints(pts,alpha=.55){
   if(!pts.length) return [];
   alpha=Math.max(.12,Math.min(.85,.12+alpha*.73));
   const s = pts.slice().sort((a,b)=>a.t-b.t); let out=[], sx=s[0].cx, sy=s[0].cy;
+  // A person can walk fast, but cannot teleport. At 30 fps a 170 px hop is over
+  // 5000 px/s; walking, even briskly, stays under 0.8 of a frame width per second.
+  // A sample faster than that is the matcher landing on a different person (or
+  // re-acquiring one after a gap), so the crop glides across it at pan speed
+  // instead of snapping in a single frame. Movement that stays that fast for two
+  // samples running is real (a run, a whip pan) and is followed normally, and
+  // ordinary walking never reaches the limit, so nothing genuinely fast is slowed.
+  const frameWidth=typeof video!=='undefined'&&video.videoWidth?video.videoWidth:1920;
+  const jumpSpeed=frameWidth*0.8, glideSpeed=frameWidth*0.30, glideMax=frameWidth*0.55;
+  let prevRaw={t:s[0].t,cx:s[0].cx,cy:s[0].cy}, lastOwnSpeed=0, motionSpeed=0, gliding=false;
   for(const p of s){
-    if(p.manual){ sx=p.cx; sy=p.cy; out.push(p); continue; }
+    if(p.manual){ sx=p.cx; sy=p.cy; prevRaw={t:p.t,cx:p.cx,cy:p.cy}; lastOwnSpeed=0; gliding=false; out.push(p); continue; }
     if(p.lost){ out.push({t:p.t,cx:sx,cy:sy,lost:true}); continue; }
-    const speed=Math.hypot(p.cx-sx,p.cy-sy),frameWidth=typeof video!=='undefined'&&video.videoWidth?video.videoWidth:1920,motionBoost=Math.min(.2,speed/frameWidth*.8),a=speed<frameWidth*.004?0:Math.min(.9,alpha+motionBoost);
+    const dt=Math.max(1/120,Math.min(5,p.t-prevRaw.t));
+    // How far the tracked box itself moved in this sample, not how far it is from
+    // the crop: a crop that is already gliding is far away on purpose, and that
+    // must not look like a new jump.
+    const ownSpeed=Math.hypot(p.cx-prevRaw.cx,p.cy-prevRaw.cy)/dt;
+    const sustained=ownSpeed>jumpSpeed&&lastOwnSpeed>jumpSpeed*0.8;
+    if(ownSpeed>0&&(ownSpeed<=jumpSpeed||sustained))motionSpeed=ownSpeed;
+    if(sustained)gliding=false;
+    if(ownSpeed>jumpSpeed&&!sustained)gliding=true;
+    lastOwnSpeed=ownSpeed; prevRaw={t:p.t,cx:p.cx,cy:p.cy};
+    if(gliding){
+      const reach=Math.hypot(p.cx-sx,p.cy-sy), step=Math.min(glideMax,Math.max(glideSpeed,motionSpeed))*dt;
+      if(reach<=step*1.5){ gliding=false; }
+      else{
+        const k=Math.min(1,step/Math.max(1e-6,reach));
+        sx += (p.cx-sx)*k; sy += (p.cy-sy)*k;
+        out.push({t:p.t,cx:sx,cy:sy,glide:true});
+        continue;
+      }
+    }
+    const jump=Math.hypot(p.cx-sx,p.cy-sy), speed=jump/dt;
+    const motionBoost=Math.min(.2,speed/frameWidth*.8),a=speed<frameWidth*.004?0:Math.min(.9,alpha+motionBoost);
     sx = a*p.cx + (1-a)*sx; sy = a*p.cy + (1-a)*sy;
     out.push({t:p.t,cx:sx,cy:sy});
   }
