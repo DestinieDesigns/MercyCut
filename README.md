@@ -36,9 +36,14 @@ second, and places where nobody is detected are skipped completely.
 Captions belong to one clip at a time. They are saved with the project and the browser
 draft, drawn over the preview, and can be burned into the exported video.
 
-- **Generate captions** listens to the clip's own audio. The clip plays *silently* in the
-  tab (about as long as the clip), then Whisper writes timed lines. First use downloads the
-  caption model (about 40 MB) and needs internet once. Nothing is uploaded.
+- **Generate captions** listens to the clip's own audio, then Whisper writes timed lines.
+  Usually the clip plays *silently* in the tab (about as long as the clip). If that capture
+  comes back empty it tries again with **the clip playing aloud**, and as a last resort it
+  reads the audio straight out of the file — so turn the volume down if you would rather not
+  hear it. Reading the file directly only suits videos of roughly 15 minutes or less, because
+  the whole soundtrack has to be held in memory, and it is skipped when the length is
+  unknown. First use downloads the caption model (about 40 MB) and needs internet once.
+  Nothing is uploaded.
 - Type a line and press **+ Line at playhead** to capture it at the current time (or press
   `C` on the keyboard).
 - **Download .srt / .vtt**, or **Load captions** from an `.srt` / `.vtt` you already have.
