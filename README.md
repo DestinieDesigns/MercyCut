@@ -54,10 +54,14 @@ draft, drawn over the preview, and can be burned into the exported video.
 
 ## Layout
 
-One column on phones and small tablets, two columns from 900 px, three columns from 1200 px,
-and a wider three-column layout from 1600 px. Tap targets grow on touch screens, the video
-preview is capped so the timeline stays reachable, and on laptops and desktops each column
-scrolls on its own.
+One column on phones and small tablets, where the page scrolls.
+
+From 1000 px the workspace is two areas: the video (with its timeline) on the left and a
+column of editor panels on the right. A side rail switches between six panels — **Find**,
+**Clips**, **Person**, **Size**, **Export** and **Captions** — and only one is shown at a
+time. The video fills the height that is left, and on laptops and desktops no panel needs
+scrolling: long explanations fold into their own sections, and the clip list and caption
+list scroll inside their panels. Tap targets grow on touch screens.
 
 Clips are saved automatically in this browser (local storage), so a refresh or an
 accidentally closed tab does not lose your work. Only the project is stored — not the

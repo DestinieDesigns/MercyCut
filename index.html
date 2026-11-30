@@ -68,6 +68,7 @@
 
   /* ---- Editor shell: one column on phones, two on tablets, three on laptops+ ---- */
   .editorShell{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+  .clipSidebar[hidden]{display:none}
   .clipSidebar{order:3;display:flex;flex-direction:column;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
   .previewColumn{order:1;min-width:0}
   .controlColumn{order:2;min-width:0}
@@ -187,38 +188,94 @@
   .clip{padding:8px;border:1px solid #444;border-radius:6px;margin:6px 0;cursor:pointer}
   .clip.sel{border-color:var(--gold)}
 
-  /* ---- Tablet: two columns, page scrolls ---- */
+  /* ---- Slim top bar, floating help ---- */
+  header{max-height:none;overflow:visible;padding:6px 12px}
+  header h1{font-size:18px;margin:0}
+  .appBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .brandRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+  .brandMark{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;padding-left:2px;font-size:14px;font-weight:900;color:#2a0a68;background:linear-gradient(160deg,var(--gold-2),var(--gold))}
+  .headerButtons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .headerButtons button{margin:0;padding:7px 10px;min-height:36px;font-size:13px}
+  .filePick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:#1b0c33;border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-height:36px;margin:0}
+  .filePick input[type=file]{width:100px;font-size:11px;padding:0;border:0;background:none;color:var(--muted);min-height:0}
+  .helpPanel{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:60;width:min(900px,94vw);max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 40px 80px -40px #000}
+  .helpPanel[hidden]{display:none}
+
+  /* ---- Panel rail: one editor panel at a time ---- */
+  .panelShell{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;align-items:start;min-width:0;min-height:0}
+  .panelRail{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:5px;padding:5px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px}
+  .tabBtn{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:0;padding:8px 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:9.5px;font-weight:800;line-height:1.1;text-align:center}
+  .tabBtn .tabIco{font-size:15px;line-height:1}
+  .tabBtn:hover{background:var(--card);border-color:var(--line)}
+  .tabBtn[aria-selected="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2a0a68;border-color:var(--gold-2)}
+  .tabBtn:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
+  .panelStack{min-width:0;min-height:0}
+  .panelStack>[role="tabpanel"]{min-width:0}
+
+  /* ---- Blocks that fold away so a panel opens short ---- */
+  .panelMore{margin:8px 0;border:1px solid var(--line-soft);border-radius:10px;background:var(--card-2);padding:0 10px}
+  .panelMore>summary{cursor:pointer;list-style:none;padding:6px 0;font-size:12.5px;font-weight:800;color:var(--gold-2)}
+  .panelMore>summary::-webkit-details-marker{display:none}
+  .panelMore>summary::after{content:"▾";float:right;color:var(--muted)}
+  .panelMore[open]{padding-bottom:8px}
+  .panelMore[open]>summary::after{content:"▴"}
+  .panelMore>p{font-size:13px}
+  .panelLead{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+  .clipFilters{margin:6px 0;border:1px solid var(--line-soft);border-radius:10px;background:var(--card-2);padding:0 9px}
+  .clipFilters>summary{cursor:pointer;list-style:none;padding:8px 0;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2)}
+  .clipFilters>summary::-webkit-details-marker{display:none}
+  .clipFilters .clipTools:last-child{margin-bottom:8px}
+
+  /* ---- Controls shrink to the panel width ---- */
+  .controlColumn .row>label{min-width:0;max-width:100%}
+  .controlColumn .row>label:has(select){display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:1 1 120px;font-size:12.5px;color:var(--muted)}
+  .controlColumn .row>label>select,.controlColumn .row>select{min-width:0;max-width:100%}
+
   @media(min-width:760px){
-    header{padding:14px 20px}
-    header h1{font-size:22px}
-    .wrap{padding:14px}
+    header h1{font-size:19px}
+    .wrap{padding:12px}
     .clipTools{grid-template-columns:1fr 1fr}
     .clipList{max-height:min(46vh,520px)}
   }
-  @media(min-width:900px){
-    .editorShell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start}
-    .clipSidebar{order:0;grid-column:1;grid-row:1 / span 2;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
-    .clipList{max-height:none;flex:1;min-height:80px}
-    .previewColumn{order:0;grid-column:2;grid-row:1}
-    .controlColumn{order:0;grid-column:2;grid-row:2}
-    .clipSidebar>.clipActions{position:sticky;bottom:0;z-index:2}
+
+  /* ---- Laptop and desktop: video pane + panel column, nothing scrolls ---- */
+  @media(min-width:1000px){
+    body{height:100dvh;overflow:hidden}
+    .wrap{padding:8px 10px;gap:8px;overflow:hidden}
+    .editorShell{flex:1;min-height:0;display:grid;grid-template-columns:minmax(420px,1.5fr) minmax(380px,1fr);grid-template-rows:minmax(0,1fr);gap:10px;align-items:stretch}
+    .previewColumn{grid-column:1;grid-row:1;min-height:0;overflow:hidden;display:flex}
+    .previewColumn .card{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;margin-bottom:0;padding:10px}
+    #stage{flex:1 1 0;min-height:190px;aspect-ratio:auto;max-height:none;width:100%}
+    #outputPreview{flex:1 1 0;min-height:190px;overflow:auto;border:1px solid var(--line-soft);border-radius:8px;padding:6px;background:#0b0514}
+    #outCanvas{margin:0 auto;display:block;max-height:100%;max-width:100%;width:auto;height:auto}
+    .controlColumn{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+    .panelShell{flex:1;min-height:0;align-items:stretch}
+    .panelRail{align-self:start}
+    .panelStack{height:100%;overflow:hidden}
+    .controlColumn .card{margin-bottom:0;padding:10px}
+    .controlColumn .row{margin:5px 0}
+    #panelClips .card>h3{margin-bottom:6px}
+    #panelLibrary{display:flex;flex-direction:column;height:100%;min-height:0;max-height:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px}
+    #panelLibrary>.clipActions{margin:8px -10px -10px;padding:8px 10px;border-radius:0 0 12px 12px}
+    #panelLibrary .clipList{flex:1 1 auto;min-height:70px;max-height:none}
+    #panelCaptions{height:100%}
+    #panelCaptions .card{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+    #panelCaptions .ccList{flex:1 1 auto;min-height:56px;max-height:none;margin:6px 0}
+    #appStatus{padding:5px 10px;max-height:none;display:flex;gap:12px;align-items:center;flex-wrap:wrap;overflow:visible}
+    #info{flex:1 1 280px;min-width:0;font-size:12.5px}
+    .statusLog{margin-left:auto}
+    .statusLog>summary{cursor:pointer;list-style:none;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2)}
+    .statusLog>summary::-webkit-details-marker{display:none}
+    #log{max-height:80px;margin-top:6px}
+    .homTag{display:none}
   }
 
-  /* ---- Laptop / desktop: three columns, each scrolls on its own ---- */
-  @media(min-width:1200px){
-    body{height:100dvh;overflow:hidden}
-    .wrap{overflow:hidden;padding:12px}
-    .editorShell{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(340px,1.7fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
-    .clipSidebar{grid-column:1;grid-row:1;position:static;max-height:none;height:100%}
-    .previewColumn{grid-column:2;grid-row:1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
-    .controlColumn{grid-column:3;grid-row:1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
-    #stage{max-height:none}
-    #outCanvas{max-height:46vh}
-    .ccList{max-height:320px}
-  }
-  @media(min-width:1600px){
-    .editorShell{grid-template-columns:320px minmax(420px,1.9fr) minmax(340px,1fr)}
-    body{font-size:15.5px}
+  /* ---- Tablet and phone: one column, the page scrolls ---- */
+  @media(max-width:999px){
+    .panelShell{grid-template-columns:1fr;gap:6px}
+    .panelRail{position:static;flex-direction:row;overflow-x:auto;padding:5px}
+    .panelRail .tabBtn{flex:1 0 74px;flex-direction:row;justify-content:center;gap:5px;padding:8px 6px;font-size:11.5px}
+    .helpPanel{top:8px;width:calc(100vw - 16px);max-height:86vh}
   }
 
   /* ---- Touch: comfortable targets, no input zoom on iOS ---- */
@@ -245,11 +302,23 @@
 </head>
 <body>
 <header>
-  <h1>MercyCut Web v2 — Movement Clips</h1>
-  <p class="homTag">ACCI House of Mercy • Worship • Word • Wonder</p>
-  <button id="toggleHelp">Show instructions</button>
-  <button id="toggleTutorial">Watch tutorial</button>
-  <div id="tutorialText" hidden>
+  <div class="appBar">
+    <div class="brandRow">
+      <span class="brandMark" aria-hidden="true">▶</span>
+      <div>
+        <h1>MercyCut Web v2 — Movement Clips</h1>
+        <p class="homTag">ACCI House of Mercy • Worship • Word • Wonder</p>
+      </div>
+    </div>
+    <div class="headerButtons">
+      <label class="filePick" title="Choose the video to cut">Video<input type="file" id="fileInput" accept="video/*,.mkv,.mov"></label>
+      <button id="saveProj">Save Project</button>
+      <label class="filePick" title="Open a saved MercyCut project">Project<input type="file" id="projInput" accept=".json,.mercycut"></label>
+      <button id="toggleHelp">Instructions</button>
+      <button id="toggleTutorial">Tutorial</button>
+    </div>
+  </div>
+  <div id="tutorialText" class="helpPanel" role="dialog" aria-label="Tutorial videos" hidden>
   <h2 style="margin-top:0">Tutorial for House of Mercy M&amp;M — watch first, then use the app below</h2>
   <p>Three short videos, made for the M&amp;M team. Videos do not load until you press play, so they do not slow the app down.</p>
   <h3>0. Simple Steps tutorial — 2 minutes 41 seconds (START HERE — for every age)</h3>
@@ -267,7 +336,7 @@
   <p><strong>Checklist:</strong> Upload in Chrome directly (not a preview panel) &bull; Pick ONE person &bull; Choose clip length &bull; Find Best Movement Clips &bull; Wait for 100% with no lost moments &bull; Tick your clips &bull; Save Picked Clips — Offline if you need to switch tabs &bull; Post the ORIGINAL file, 9:16 or 5:8.</p>
   <p class="warn">If you downloaded only this app file by itself, the videos above will not play — keep the two tutorial video files in the same folder as this file, or watch them on the MercyCut website where they are already included.</p>
   </div>
-  <div id="helpText" hidden>
+  <div id="helpText" class="helpPanel" role="dialog" aria-label="Instructions" hidden>
   <p style="max-width:900px">Simple flow, no prompt, captions optional: 1. Upload a video. 2. Leave “Clip every person separately” ticked — each person on screen gets their own clip, as many people as your “clips in total” limit allows — or pick one person to follow. 3. Find the best movement clips. 4. Tick the clips you want and press Save Picked Clips.</p>
   <p style="max-width:900px">Your clips are saved automatically in this browser, so a refresh or a closed tab does not lose them — they come back when you reopen this page. The video file itself is not stored, so open the same video again to preview and export. Press Clear clips in the Clip Library to start a fresh session.</p>
   <p><strong>Captions are optional.</strong> Open a clip and use the Captions (CC) card to generate, type, load or download .srt / .vtt subtitles, and to burn them into the exported video.</p>
@@ -276,29 +345,7 @@
   </div>
 </header>
 <div class="wrap">
-  <div class="card">
-    <div class="row">
-      <label>Video file: <input type="file" id="fileInput" accept="video/*,.mkv,.mov"></label>
-      <button id="saveProj">Save Project</button>
-      <label>Open Project: <input type="file" id="projInput" accept=".json,.mercycut"></label>
-    </div>
-    <div id="info">No video loaded yet. Pick an MP4 livestream to begin.</div>
-  </div>
-
   <div class="editorShell">
-    <aside class="clipSidebar" aria-label="Clip library">
-      <h2>Clip Library <span id="clipCount">0</span></h2>
-      <div class="clipTools">
-        <input id="clipSearch" type="search" placeholder="Search clips" aria-label="Search clips">
-        <select id="clipSort" aria-label="Sort clips"><option value="created">Created order</option><option value="start">Start time</option><option value="duration">Duration</option></select>
-        <select id="clipFilter" aria-label="Filter by tracking status"><option value="all">All tracking statuses</option><option value="queued">Tracking queued</option><option value="in-progress">Tracking in progress</option><option value="ready">Tracking ready</option><option value="needs-review">Needs tracking review</option><option value="failed">Tracking failed</option><option value="no-person">No person in scene</option><option value="waiting-target">Select a person</option></select>
-        <select id="approvalFilter" aria-label="Filter by approval status"><option value="all">All approval states</option><option value="suggested">Suggested</option><option value="needs-review">Needs review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
-        <select id="exportFilter" aria-label="Filter export status"><option value="all">Any export status</option><option value="not-exported">Not exported</option><option value="exported">Exported</option><option value="failed">Export failed</option></select>
-      </div>
-      <div class="clipTools"><button id="selectAllClips">Select all</button><button id="deselectAllClips">Deselect all</button><button id="clearAllClips" class="danger" title="Remove every clip from this session. The video file on your computer is not changed.">Clear clips</button></div>
-      <div id="clipList" class="clipList" aria-live="polite"></div>
-      <div class="clipActions"><button id="approveSelectedClips">Approve Selected</button><button id="rejectSelectedClips" class="danger">Reject Selected</button><button id="exportSelectedClips">Export Selected Approved</button><button id="exportPickedClips" title="Export the clips you ticked, even if you have not watched and approved each one. Only clips with tracking ready are exported.">Save Picked Clips</button><button id="exportAllClips">Export All Approved</button></div>
-    </aside>
     <div class="previewColumn">
       <div class="card">
         <div id="stage">
@@ -317,9 +364,6 @@
           <button id="toggleOutput" aria-pressed="false">Show vertical preview</button>
         </div>
         <div id="clipReviewStatus" class="statusLine" aria-live="polite">Tracking runs by itself — when a clip reaches 100% it is ready to tick and save.</div>
-        <div class="row"><button id="detectPeople">Find people again</button></div>
-        <div id="detectionInfo" aria-live="polite">Choose a video to find people in the current frame.</div>
-        <div id="personPicker" aria-label="People found in this frame"></div>
         <div id="outputPreview" style="display:none"><canvas id="outCanvas" width="360" height="640"></canvas><div id="cropInfo">Crop preview updates as you play or scrub.</div></div>
         <div class="timelinePanel">
           <div id="rangeInstruction" aria-live="polite">Move the playhead to the beginning, then set START.</div>
@@ -342,18 +386,49 @@
           </div>
           <input type="hidden" id="startIn"><input type="hidden" id="endIn">
           <div id="clipModeLabel" class="savedClipLabel" aria-live="polite">Creating a new clip</div>
-          <details class="clipHelp"><summary>Timeline tips</summary><p>Click the timeline to move the playhead and adjust the active marker. Click a marker to make it active. Hold Alt while clicking to set START, or Shift to set END. Drag either marker; markers stop before crossing each other. Press S and E at the playhead to set them. Arrow keys move a focused marker by 0.1 seconds; Shift plus an arrow moves it by 1 second.</p></details>
+          <details class="clipHelp"><summary>Timeline tips</summary><p>Click the timeline to move the playhead and adjust the active marker. Click a marker to make it active. Hold Alt while clicking to set START, or Shift to set END. Drag either marker; markers stop before crossing each other. Press S and E at the playhead to set them. Arrow keys move a focused marker by 0.1 seconds; Shift plus an arrow moves it by 1 second.</<p>Tip: drag the gold box to frame the person. For movement, drag it at different times and click “Add keyframe” — the crop glides between corrections.</p>p></details>
         </div>
-        <p>Tip: drag the gold box to frame the person. For movement, drag it at different times and click “Add Keyframe” — the crop glides between corrections.</p>
       </div>
     </div>
 
     <div class="controlColumn">
+      <div class="panelShell">
+      <nav class="panelRail" role="tablist" aria-label="Editor panels" aria-orientation="vertical">
+        <button type="button" class="tabBtn" id="tabClips" role="tab" aria-selected="true" aria-controls="panelClips" title="Find clips"><span class="tabIco" aria-hidden="true">✂</span><span>Find</span></button>
+        <button type="button" class="tabBtn" id="tabLibrary" role="tab" aria-selected="false" aria-controls="panelLibrary" tabindex="-1" title="Clip library"><span class="tabIco" aria-hidden="true">▤</span><span>Clips</span></button>
+        <button type="button" class="tabBtn" id="tabTrack" role="tab" aria-selected="false" aria-controls="panelTrack" tabindex="-1" title="Person and tracking"><span class="tabIco" aria-hidden="true">◉</span><span>Person</span></button>
+        <button type="button" class="tabBtn" id="tabSize" role="tab" aria-selected="false" aria-controls="panelSize" tabindex="-1" title="Output size"><span class="tabIco" aria-hidden="true">▣</span><span>Size</span></button>
+        <button type="button" class="tabBtn" id="tabExport" role="tab" aria-selected="false" aria-controls="panelExport" tabindex="-1" title="Export"><span class="tabIco" aria-hidden="true">⇩</span><span>Export</span></button>
+        <button type="button" class="tabBtn" id="tabCaptions" role="tab" aria-selected="false" aria-controls="panelCaptions" tabindex="-1" title="Captions"><span class="tabIco" aria-hidden="true">CC</span><span>Captions</span></button>
+      </nav>
+      <div class="panelStack">
+      <aside class="clipSidebar" id="panelLibrary" role="tabpanel" aria-labelledby="tabLibrary" aria-label="Clip library" tabindex="0" hidden>
+      <h2>Clip Library <span id="clipCount">0</span></h2>
+      <details class="clipFilters">
+        <summary>Search &amp; filters</summary>
+        <div class="clipTools">
+        <input id="clipSearch" type="search" placeholder="Search clips" aria-label="Search clips">
+        <select id="clipSort" aria-label="Sort clips"><option value="created">Created order</option><option value="start">Start time</option><option value="duration">Duration</option></select>
+        <select id="clipFilter" aria-label="Filter by tracking status"><option value="all">All tracking statuses</option><option value="queued">Tracking queued</option><option value="in-progress">Tracking in progress</option><option value="ready">Tracking ready</option><option value="needs-review">Needs tracking review</option><option value="failed">Tracking failed</option><option value="no-person">No person in scene</option><option value="waiting-target">Select a person</option></select>
+        <select id="approvalFilter" aria-label="Filter by approval status"><option value="all">All approval states</option><option value="suggested">Suggested</option><option value="needs-review">Needs review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+        <select id="exportFilter" aria-label="Filter export status"><option value="all">Any export status</option><option value="not-exported">Not exported</option><option value="exported">Exported</option><option value="failed">Export failed</option></select>
+        </div>
+      </details>
+      <div class="clipTools"><button id="selectAllClips">Select all</button><button id="deselectAllClips">Deselect all</button><button id="clearAllClips" class="danger" title="Remove every clip from this session. The video file on your computer is not changed.">Clear clips</button></div>
+      <div id="clipList" class="clipList" aria-live="polite"></div>
+      <div class="clipActions"><button id="approveSelectedClips">Approve Selected</button><button id="rejectSelectedClips" class="danger">Reject Selected</button><button id="exportSelectedClips">Export Selected Approved</button><button id="exportPickedClips" title="Export the clips you ticked, even if you have not watched and approved each one. Only clips with tracking ready are exported.">Save Picked Clips</button><button id="exportAllClips">Export All Approved</button></div>
+    </aside>
+      <div id="panelClips" role="tabpanel" aria-labelledby="tabClips" tabindex="0">
 
       <div class="card" id="movementCard">
-        <h3 style="margin-top:0">Find Best Movement Clips — no transcript, no prompt needed</h3>
+        <h3 style="margin-top:0">Find Best Movement Clips</h3>
+        <p class="panelLead">Finds where your person moves the most.</p>
+        <details class="panelMore"><summary>How it works — 4 steps</summary>
         <p>Movement means how far the person you picked moves — left, right, up, down — between samples. The app watches the whole video, measures movement in every window of the clip length you pick below, and picks the windows with the most movement. Singing, music, and quiet talking do not matter here, because we watch movement, not sound.</p>
         <p><b>Steps:</b> 1. Upload a video above. 2. In “Follow a person” below, click the person to follow (Person 1, 2, 3, or 4). If you do not pick one, it will pick the largest, most central person at the start — check it is the right person. 3. Press “Find Best Movement Clips” here. It will sample the video, find the best clips, and track the person in each one automatically. 4. When tracking hits 100%, the clip is ready to export — no Review click, no Approve click. Just tick the clips you want in My Clips and press “Save Picked Clips”, or press Export on a single clip. If a live Export comes out choppy (about 4 frames a second), press “Export Offline (smooth)” on that clip instead — it renders frame by frame at 30fps, slower to export, but smooth to watch.<br><b>More than one person on screen:</b> leave “Clip every person separately” ticked and the scanner follows each person on its own and cuts one clip per person. Everyone gets one clip before anyone gets a second one, but the total is still capped by “Find up to … clips in total”: if more people are on screen than that number, the people left over get no clip. Raise the limit before you scan if you want everyone covered. A moment only becomes a clip when that person is in the frame for the whole window, their head is inside the exported frame, and they actually move. Untick it if you only want the one person you picked.</p>
+        <p><b>Scanner skips empty places:</b> a window only becomes a clip if a person is found in at least 80% of its samples. Places with no one in the video are skipped completely — they never become clips.</p>
+        </details>
+        <details class="panelMore"><summary>Tracking speed &amp; smoothness</summary>
         <p><b>Tracking speed &amp; smoothness — click to change:</b> Pick a preset in one tap, or change the three settings below it yourself. Change these before you press Find Best Movement Clips. If clips are already tracked, change them then press “Retry Tracking for Clip” to re-track with the new settings.</p>
         <div class="row"><button id="movementPresetFastest">Fastest</button><button id="movementPresetFastSmooth">Fast &amp; Smooth</button><button id="movementPresetAccurate">Most Accurate</button><button id="movementPresetSmoothest">Smoothest</button><button id="movementPresetFinest">Finest (0.1s)</button></div>
         <div class="row"><label>Track check every <select id="movementTrackStep"><option value="0.033">Every frame (0.033s, very slow)</option><option value="0.1">0.1 seconds (very detailed, slow)</option><option value="0.5">0.5 seconds (most checks, slowest)</option><option value="1" selected>1 second (fast &amp; smooth)</option><option value="2">2 seconds (fastest, roughest)</option><option value="5">5 seconds (fastest, beta trail recommended)</option></select></label><label>Detection size <select id="movementTrackSize"><option value="640">640 (most accurate)</option><option value="512" selected>512 (balanced)</option><option value="384">384 (fastest)</option></select></label><label>Crop smoothness <input id="movementSmoothness" type="range" min="0" max="100" value="70" style="width:120px"> <span id="movementSmoothnessValue">70%</span></label></div>
@@ -361,22 +436,28 @@
         <div class="row"><label><input type="checkbox" id="betaMotionTrail"> Beta: Motion trail — faint gold line following direction (tracking view only, NOT in export)</label></div>
         <div id="trackingOverlayInfo" class="statusLine" aria-live="polite">Tracking boxes will appear on the video while tracking runs. Green = person found, red dashed = lost, holding last position.</div>
         <p style="font-size:0.9em">Fastest = fewest checks, quickest, crop may jump a bit. Fast &amp; Smooth = the balanced default. Most Accurate = checks every 0.5 seconds at full size, slowest, most precise. Smoothest = very smooth crop, but may lag a little if the person walks fast. Export itself is still real-time in a browser — a 2-minute clip takes about 2 minutes to save — that part cannot be sped up here without a different export tool.</p>
-        <div class="row"><label><input type="checkbox" id="movementAllPeople" checked> <span id="movementAllPeopleText">Clip every person separately — one video per person, up to the total clips set below</span></label></div>
+        </details>
+        <div class="row"><label><input type="checkbox" id="movementAllPeople" checked> <span id="movementAllPeopleText">Clip every person separately</span></label></div>
         <div class="row"><label>Find up to <input id="movementCount" type="number" min="1" max="20" value="5" style="width:64px"> clips in total</label><label>Clip length <select id="movementClipLength"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="300">5 minutes</option></select></label><label>Check movement every <select id="movementSample"><option value="2">2 seconds (most accurate, slower)</option><option value="5" selected>5 seconds (balanced)</option><option value="10">10 seconds (fastest, rougher)</option></select></label><label>Skip first <input id="movementSkipMinutes" type="number" min="0" max="600" value="0" style="width:64px"> minutes</label></div>
-        <div class="row"><label>Best moment means <select id="movementMomentFocus"><option value="balanced" selected>Balanced — most total movement</option><option value="sustained">Sustained action — steady, no long stills</option><option value="big">Big gestures — peaks and wide moves</option></select></label></div>
-        <p style="font-size:0.9em"><b>How the best moments are picked:</b> the video is checked in overlapping windows — each one starts a quarter of a clip length after the one before — so a burst that straddles two windows is not cut in half. A window is scored on how far the person actually moved, how much of the window they kept moving, and how steady that movement was. One huge jump (the tracker landing on someone else) is capped, so a swap can never win a window. Two moments for the same person never overlap by more than 30%, so one busy stretch cannot fill the whole list, and every person gets their best moment before anyone gets a second.</p>
+<details class="panelMore"><summary>Best moment &amp; how clips are scored</summary>
+        <div class="row"><label>Best moment means <select id="movementMomentFocus"><option value="balanced" selected>Balanced — most total movement</option><option value="sustained">Sustained action — steady, no long stills</option><option value="big">Big gestures — peaks and wide moves</option></select></label></div>        <p style="font-size:0.9em"><b>How the best moments are picked:</b> the video is checked in overlapping windows — each one starts a quarter of a clip length after the one before — so a burst that straddles two windows is not cut in half. A window is scored on how far the person actually moved, how much of the window they kept moving, and how steady that movement was. One huge jump (the tracker landing on someone else) is capped, so a swap can never win a window. Two moments for the same person never overlap by more than 30%, so one busy stretch cannot fill the whole list, and every person gets their best moment before anyone gets a second.</p></details>
         <div class="row"><button id="movementFind">Find Best Movement Clips</button><button id="movementStop" disabled>Stop Movement Search</button></div>
-        <p style="font-size:0.9em"><b>Scanner skips empty places:</b> a window only becomes a clip if a person is found in at least 80% of its samples. Places with no one in the video are skipped completely — they never become clips.</p>
-        <div class="row"><button id="testOfflineExporter">Test offline exporter (loads it, no clip needed)</button></div>
+        <details class="panelMore"><summary>Voice timing fix (lip sync)</summary>
         <h4 style="margin-bottom:0">Voice timing fix — for an original that is already out of sync</h4>
         <div class="row"><label>Audio delay <input id="audioDelayMs" type="range" min="-5000" max="5000" step="100" value="0" style="width:200px"> <span id="audioDelayLabel">0 ms — in sync</span></label><button id="audioDelayReset">Reset to 0</button></div>
         <p style="font-size:0.9em">If you hear the voice BEFORE the lips move, move the slider to + (this delays the voice). If you hear the voice AFTER the lips move — for example, 1 to 3 seconds late — move it to - (this brings the voice earlier). The slider goes up to 5 seconds either way. Set it once for that livestream, then use Export Offline (smooth) — the fix is applied there. Test it on one short clip first, and move it in 500 ms steps until the lips match. Live Export cannot shift audio cleanly in real time, so for a delayed original, always use Export Offline.</p>
+        </details>
+        <details class="panelMore"><summary>Logo &amp; person filter</summary>
         <p><b>Refine what counts as a person (logos):</b> Logos are usually small, in a corner, and never move. A real person is bigger and moves. Use these to stop logo hands being picked up as a person.</p>
         <div class="row"><label>Only pick people I am sure about <select id="personConfidence"><option value="0.5">50% sure (more people, more false logos)</option><option value="0.65" selected>65% sure (balanced)</option><option value="0.8">80% sure (only very sure people)</option></select></label><label>Minimum person size <select id="personMinSize"><option value="0">Any size</option><option value="medium" selected>Medium (at least 15% wide, 25% tall)</option><option value="large">Large (at least 25% wide, 40% tall)</option></select></label><label><input id="personIgnoreCorners" type="checkbox" checked> Ignore small people in corners (logos)</label></div>
+        </details>
         <div id="movementEstimate" class="statusLine" aria-live="polite">Load a video to see time estimates. Estimates update when you change any option above.</div>
         <div id="movementStatus" class="statusLine" aria-live="polite">Load a video, pick a person, then press Find Best Movement Clips. Clips will be about 2 minutes long (90 to 150 seconds).</div>
       </div>
-      <div class="card">
+      </div>
+
+      <div id="panelSize" role="tabpanel" aria-labelledby="tabSize" tabindex="0" hidden>
+      <div class="card" id="sizeCard">
         <h3 style="margin-top:0">Size</h3>
         <div class="row">
           <select id="preset">
@@ -400,29 +481,41 @@
         </div>
         <p>Aspect presets match the desktop app. 5:8 is 1080×1728, not 1080×1350 (that is 4:5).</p>
       </div>
-      <div class="card">
+      </div>
+
+      <div id="panelTrack" role="tabpanel" aria-labelledby="tabTrack" tabindex="0" hidden>
+      <div class="card" id="personCard">
         <h3 style="margin-top:0">Follow a person</h3>
+        <div class="row"><button id="detectPeople">Find people again</button></div>
+        <div id="detectionInfo" aria-live="polite">Choose a video to find people in the current frame.</div>
+        <div id="personPicker" aria-label="People found in this frame"></div>
         <p class="warn">Numbered boxes show person detections on the current frame. Numbers are ordered from left to right and may change as you scrub.</p>
         <div id="selInfo" class="warn">No person selected. Click a numbered box or Person button under the video.</div>
         <div class="row"><button id="clearSel">Change person</button></div>
         <div class="row">
-          <button id="addKey">Add Keyframe (fix crop here)</button>
-          <button id="clearKeys">Clear Keyframes</button>
+          <button id="addKey" title="Fix the crop at the playhead">Add keyframe</button>
+          <button id="clearKeys" title="Remove every manual crop keyframe">Clear keyframes</button>
         </div>
         <div class="row">
-          <button id="autoTrack" title="Retry automatic tracking for the open clip">Retry Tracking for Clip</button>
-          <button id="stopTrack">Stop Tracking</button>
+          <button id="autoTrack" title="Retry automatic tracking for the open clip">Retry tracking</button>
+          <button id="stopTrack">Stop tracking</button>
         </div>
         <div class="row"><label for="trackingSmoothness">Crop smoothness <input id="trackingSmoothness" type="range" min="0" max="100" value="55"></label><span id="trackingSmoothnessValue">55%</span></div>
-        <div class="row"><label for="trackingDetail">Track every <select id="trackingDetail"><option value="frame" selected>frame (smoothest — slowest)</option><option value="0.1">0.1 s (very detailed)</option><option value="0.5">0.5 s (faster)</option><option value="1">1 s (fastest)</option></select></label><span class="statusLine">Every frame follows all 30 frames per second. Tracking keeps running when you switch tabs or minimise this window, and the person is retried on every frame before a moment is treated as empty.</span></div>
+        <div class="row"><label for="trackingDetail">Track every <select id="trackingDetail"><option value="frame" selected>frame (smoothest — slowest)</option><option value="0.1">0.1 s (very detailed)</option><option value="0.5">0.5 s (faster)</option><option value="1">1 s (fastest)</option></select></label></div>
+        <details class="panelMore"><summary>How tracking works &amp; privacy</summary>
+        <p>Every frame follows all 30 frames per second. Tracking keeps running when you switch tabs or minimise this window, and the person is retried on every frame before a moment is treated as empty.</p>
         <p>Tracking follows the detected person whose centre is nearest to the last position. Each frame is tried twice — nearest match within 60% of the video width at 50% confidence, then a relaxed match within 90% at 35% — and any frame still empty is retried at full resolution before it counts as “no person”. A clip is only cut across moments where a person was found: footage where nobody is detected is trimmed off the ends, and a gap in the middle splits the clip into separate clips. Manual keyframes can still correct any sample.</p>
         <p>Privacy and downloads: your video stays in this tab. First use downloads MediaPipe's vision runtime from jsDelivr and the EfficientDet-Lite2 person model from Google; only video frames being analyzed are used locally. The page has no analytics or upload feature: a cloud link you paste is only opened in a new tab, and the clip is saved on your device for you to drop in. MediaPipe and the EfficientDet-Lite0 model are Apache-2.0.</p>
+        </details>
         <progress id="trackProgress" value="0" max="100"></progress>
         <div id="trackStatus" aria-live="polite">Tracking has not run for this clip.</div>
         <div id="lostJump" class="row" style="display:none"></div>
         <div id="keyList"></div>
       </div>
-      <div class="card">
+      </div>
+
+      <div id="panelExport" role="tabpanel" aria-labelledby="tabExport" tabindex="0" hidden>
+      <div class="card" id="exportCard">
         <h3 style="margin-top:0">Export</h3>
         <div class="row">
           <button id="exportSel" title="Export the selected clip">Export Selected Clip</button>
@@ -432,12 +525,17 @@
         <progress id="progress" value="0" max="100"></progress>
         <div class="row"><label><input type="checkbox" id="autoSaveClips"> Auto-save each clip as soon as its tracking finishes</label><button id="autoSaveFolder">Choose folder…</button></div>
         <div id="autoSaveWhere" class="statusLine">Auto-save is off. Press “Choose folder…” to write finished clips straight into a folder on this device (Chrome or Edge); otherwise they auto-download to Downloads.</div>
+        <details class="panelMore"><summary>Cloud folder (optional)</summary>
         <div class="row"><label>Cloud folder link <input type="url" id="cloudDest" placeholder="Paste a Google Drive, Dropbox or OneDrive folder link" autocomplete="off" spellcheck="false"></label><button id="cloudDestUse">Use this link</button><button id="cloudOpen" disabled>Open destination</button></div>
         <div class="row"><label><input type="checkbox" id="cloudSend" disabled> Open the cloud link after each clip is saved</label></div>
         <div id="cloudWhere" class="statusLine">Optional: paste a shared Google Drive, Dropbox, OneDrive or WeTransfer link. Finished clips are saved on this device as usual, and MercyCut opens that link in a new tab so you can drop each file straight in. A web page cannot sign in to Drive by itself, so MercyCut never uploads your video — the last drop is yours.</div>
-        <div id="exportInfo">Exported files download to your Downloads folder. The browser chooses MP4 or WebM when supported; audio capture depends on the browser. Live export runs in real time, and this tab must stay in front — if you switch tabs, live export now pauses and resumes when you return. For switching tabs freely, use Export Offline (smooth), which is safe to switch tabs.</div>
+        </details>
+<details class="panelMore"><summary>Export notes</summary>        <div id="exportInfo">Exported files download to your Downloads folder. The browser chooses MP4 or WebM when supported; audio capture depends on the browser. Live export runs in real time, and this tab must stay in front — if you switch tabs, live export now pauses and resumes when you return. For switching tabs freely, use Export Offline (smooth), which is safe to switch tabs.</div></details>
         <div id="downloadArea"></div>
       </div>
+      </div>
+
+      <div id="panelCaptions" role="tabpanel" aria-labelledby="tabCaptions" tabindex="0" hidden>
       <div class="card" id="captionsCard">
         <h3 style="margin-top:0">Captions (CC) — for the clip you have open <span id="ccCount" class="ccCount" hidden></span></h3>
         <p>Closed captions for one clip at a time. Let the app listen to the clip and write them, or type them yourself. Nothing is uploaded: the clip's own audio is read in this tab, and the caption model downloads once on first use.</p>
@@ -461,9 +559,12 @@
           <p>Generation listens to this clip only, plays it silently in this tab (about as long as the clip), then writes timed lines. First use downloads the Whisper caption model (about 40 MB) and needs internet once. Quiet singing, music, or several people talking at once may come out wrong — always read the lines before you post. Fix any line by typing in it, add a line at the playhead, or load an .srt / .vtt you already have. “Burn captions into exported video” writes the text into the picture in Export and Export Offline; with it unticked the clip is saved clean and the .srt travels beside it.</p>
         </details>
       </div>
+      </div>
+      </div>
+      </div>
     </div>
   </div>
-  <div class="card" id="appStatus"><div id="log">Ready. Open a video to begin.</div></div>
+  <div class="card" id="appStatus"><div id="info">No video loaded yet. Pick an MP4 livestream to begin.</div><details class="statusLog"><summary>Activity log</summary><div id="log">Ready. Open a video to begin.</div></details></div>
 </div>
 <dialog id="unsavedDialog">
   <h3>Unsaved clip changes</h3><p id="unsavedMessage">You have changes to this clip.</p>
@@ -3117,7 +3218,7 @@ function movementClipLimit(){
 function updateAllPeopleCopy(){
   const el=$('movementAllPeopleText'), limit=movementClipLimit();
   if(!el) return;
-  el.textContent='Clip every person separately — one video per person, up to '+limit+' clip'+(limit===1?'':'s')+' in total. People beyond that limit get no clip, so raise “Find up to … clips in total” below to cover everyone.';
+  el.textContent='Clip every person separately — up to '+limit+' clip'+(limit===1?'':'s')+' in total.';
 }
 function updateMovementEstimate(){
   const el=$('movementEstimate');
@@ -3142,7 +3243,7 @@ function updateMovementEstimate(){
   const trackingEst=topN*trackingSamplesPerClip*perDetectSeconds(trackSize);
   const exportEst=topN*clipLengthEst;
   const total=movementEst+trackingEst+exportEst;
-  el.textContent='If several people are on screen, each one gets their own clip until the '+topN+'-clip total is used up, so tracking and saving multiply by the number of people who fit inside that limit. '+ 'Estimated time for this video ('+fmtDuration(fullDuration)+' long, skipping '+fmtDuration(skipStart)+'): Movement search ~'+fmtDuration(movementEst)+' ('+sampleCount+' samples) + Tracking ~'+fmtDuration(trackingEst)+' ('+topN+' clips × ~'+trackingSamplesPerClip+' checks) + Saving all clips ~'+fmtDuration(exportEst)+' (real time, '+fmtDuration(clipLengthEst)+' per clip) = about '+fmtDuration(total)+' if you save all '+topN+' clips. Saving only the clips you tick will be less. These are estimates — your computer speed will change them, and the timer while it runs will adjust to your actual speed.';
+  el.textContent='About '+fmtDuration(total)+' for this '+fmtDuration(fullDuration)+' video: finding ~'+fmtDuration(movementEst)+', tracking ~'+fmtDuration(trackingEst)+', saving all '+topN+' clips ~'+fmtDuration(exportEst)+'. Estimates only — your computer changes them, and each person on screen gets their own clip until the '+topN+'-clip limit is used up.';
   if(trackStep<=0.1) el.textContent+=' Warning: '+trackStep+'s means ~'+trackingSamplesPerClip+' checks per 2-min clip — very slow. Try one short clip first.';
 }
 ['movementCount','movementSample','movementSkipMinutes','movementTrackStep','movementTrackSize','movementSmoothness','movementClipLength'].forEach(id=>{
@@ -3402,6 +3503,36 @@ if(typeof video.requestVideoFrameCallback==='function'){
 }
 setInterval(() => { if(!video.paused&&!document.hidden) drawPreview(); }, typeof video.requestVideoFrameCallback==='function'?400:100);
 restoreDraft();
+
+// ---- Editor panel rail: one panel at a time ----
+const EDITOR_PANELS={clips:'panelClips',library:'panelLibrary',track:'panelTrack',size:'panelSize',export:'panelExport',captions:'panelCaptions'};
+function showEditorTab(name){
+  if(!EDITOR_PANELS[name])name='clips';
+  Object.keys(EDITOR_PANELS).forEach(key=>{
+    const panel=$(EDITOR_PANELS[key]),tab=$('tab'+key.charAt(0).toUpperCase()+key.slice(1));
+    if(panel)panel.hidden=key!==name;
+    if(tab){tab.setAttribute('aria-selected',String(key===name));tab.tabIndex=key===name?0:-1;}
+  });
+  const column=document.querySelector('.controlColumn');
+  if(column)column.scrollTop=0;
+}
+function panelNameFor(button){
+  const id=button&&button.getAttribute('aria-controls');
+  return Object.keys(EDITOR_PANELS).find(key=>EDITOR_PANELS[key]===id)||'clips';
+}
+document.querySelectorAll('.panelRail .tabBtn').forEach(button=>{
+  button.addEventListener('click',()=>showEditorTab(panelNameFor(button)));
+  button.addEventListener('keydown',event=>{
+    const moves={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1};
+    if(!(event.key in moves)&&event.key!=='Home'&&event.key!=='End')return;
+    event.preventDefault();
+    const tabs=[...document.querySelectorAll('.panelRail .tabBtn')];
+    const index=tabs.indexOf(button);
+    const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+moves[event.key]+tabs.length)%tabs.length;
+    tabs[next].focus();tabs[next].click();
+  });
+});
+showEditorTab('clips');
 </script>
 </body>
 </html>
