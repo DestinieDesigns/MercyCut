@@ -79,6 +79,10 @@
   #stage video{width:100%;height:100%;object-fit:contain;display:block}
   #cropBox{position:absolute;border:3px solid var(--gold);box-shadow:0 0 0 9999px rgba(0,0,0,.35);cursor:move;touch-action:none}
   #cropBox .tag{position:absolute;top:-22px;left:0;background:var(--gold);color:#2a0a68;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  /* A 9:16 box in a wide video sits flush with the top of the stage, so the label above
+     it was clipped by the stage and left a gold stub with no words. Tuck it inside the
+     box when there is no room above. */
+  #cropBox.tagInside .tag{top:2px;left:2px}
   #candidates,#trackingOverlay{position:absolute;inset:0;pointer-events:none}
   #trailCanvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
   .trackBox{position:absolute;border:3px solid rgba(46,204,113,.95);border-radius:50%;box-shadow:0 0 28px 10px rgba(46,204,113,.55), inset 0 0 30px rgba(46,204,113,.25);background:radial-gradient(ellipse at center, rgba(46,204,113,.20) 0%, rgba(46,204,113,.06) 60%, transparent 75%)}
@@ -196,8 +200,14 @@
   .brandMark{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;padding-left:2px;font-size:14px;font-weight:900;color:#2a0a68;background:linear-gradient(160deg,var(--gold-2),var(--gold))}
   .headerButtons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
   .headerButtons button{margin:0;padding:7px 10px;min-height:36px;font-size:13px}
-  .filePick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:#1b0c33;border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-height:36px;margin:0}
-  .filePick input[type=file]{width:100px;font-size:11px;padding:0;border:0;background:none;color:var(--muted);min-height:0}
+  /* The pickers are buttons with the native input tucked underneath: an unwrapped
+     <input type=file> squeezed into the bar showed a white "Choose File" button and a
+     filename cut to "c…", at a different height from the buttons beside it. */
+  .filePick{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:var(--cream);background:#1b0c33;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px;margin:0;cursor:pointer}
+  .filePick:hover{border-color:var(--gold);background:#2a1250}
+  .filePick input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .filePick:focus-within{outline:3px solid var(--gold-2);outline-offset:2px}
+  .homTag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(560px,100%)}
   .helpPanel{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:60;width:min(900px,94vw);max-height:80vh;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 40px 80px -40px #000}
   .helpPanel[hidden]{display:none}
 
@@ -220,7 +230,6 @@
   .panelMore[open]{padding-bottom:8px}
   .panelMore[open]>summary::after{content:"▴"}
   .panelMore>p{font-size:13px}
-  .panelLead{font-size:13.5px;color:var(--muted);margin:0 0 8px}
   .clipFilters{margin:6px 0;border:1px solid var(--line-soft);border-radius:10px;background:var(--card-2);padding:0 9px}
   .clipFilters>summary{cursor:pointer;list-style:none;padding:8px 0;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2)}
   .clipFilters>summary::-webkit-details-marker{display:none}
@@ -251,16 +260,32 @@
     .controlColumn{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
     .panelShell{flex:1;min-height:0;align-items:stretch}
     .panelRail{align-self:start}
-    .panelStack{height:100%;overflow:hidden}
+    /* Short laptop windows (a 768 screen minus browser chrome is about 640): close up
+       the gaps so the bottom of the Find panel is not cut off. */
+    @media (max-height:760px){
+      .panelStack .card{padding:10px}
+      .panelStack .panelMore{margin:4px 0}
+      .panelStack .panelMore>summary{padding:4px 8px}
+      .panelStack .row{margin:3px 0}
+      .panelStack button{min-height:32px;padding:5px 9px}
+      .panelStack select,.panelStack input[type=number],.panelStack input[type=text]{min-height:30px;padding:3px 6px}
+    }
+    .panelStack{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
     .controlColumn .card{margin-bottom:0;padding:10px}
     .controlColumn .row{margin:5px 0}
     #panelClips .card>h3{margin-bottom:6px}
     #panelLibrary{display:flex;flex-direction:column;height:100%;min-height:0;max-height:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px}
+    /* The id rule above outranked `.clipSidebar[hidden]`, so the library stayed laid out
+       on every tab and covered whichever panel was selected. This keeps the tab honest. */
+    #panelLibrary[hidden]{display:none}
     #panelLibrary>.clipActions{margin:8px -10px -10px;padding:8px 10px;border-radius:0 0 12px 12px}
     #panelLibrary .clipList{flex:1 1 auto;min-height:70px;max-height:none}
     #panelCaptions{height:100%}
     #panelCaptions .card{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
-    #panelCaptions .ccList{flex:1 1 auto;min-height:56px;max-height:none;margin:6px 0}
+    #panelCaptions .ccList{flex:1 1 auto;min-height:96px;max-height:none;margin:6px 0}
+    /* These two were shrinking inside the fixed-height card, so the status line was cut
+       through the middle of its last line. */
+    #panelCaptions .statusLine,#panelCaptions progress{flex:none}
     #appStatus{padding:5px 10px;max-height:none;display:flex;gap:12px;align-items:center;flex-wrap:wrap;overflow:visible}
     #info{flex:1 1 280px;min-width:0;font-size:12.5px}
     .statusLog{margin-left:auto}
@@ -275,7 +300,52 @@
     .panelShell{grid-template-columns:1fr;gap:6px}
     .panelRail{position:static;flex-direction:row;overflow-x:auto;padding:5px}
     .panelRail .tabBtn{flex:1 0 74px;flex-direction:row;justify-content:center;gap:5px;padding:8px 6px;font-size:11.5px}
+    /* On a phone the six tabs overflowed sideways, so the last one (Captions) sat off
+       screen with nothing to show it was there. Wrap them into two rows of three. */
+    .panelRail{flex-wrap:wrap;overflow-x:visible}
+    .panelRail .tabBtn{flex:1 1 30%}
+    .homTag{font-size:11.5px}
+    /* "Captions (CC) — for the clip you have open 4" wrapped the count onto its own
+       line on a phone; the context is obvious there, so drop the explanation. */
+    .ccSub{display:none}
+    header h1{font-size:15px;line-height:1.25}
     .helpPanel{top:8px;width:calc(100vw - 16px);max-height:86vh}
+    /* The tabs sat under the video and the timeline, a full screen down. Empty the two
+       wrappers so the rail can move above the video, then keep it stuck under the top of
+       the window while you scroll through a panel. */
+    .controlColumn,.panelShell{display:contents}
+    .panelRail{order:-1;position:sticky;top:0;z-index:20;margin-bottom:8px;background:var(--bg-2);box-shadow:0 8px 16px -12px #000}
+    .panelStack{order:1;min-width:0}
+    .previewColumn{order:0}
+  }
+  @media(max-width:560px){
+    /* Slim the timeline on a phone so the panel starts inside the first screen. */
+    #rangeInstruction{display:none}
+    .previewColumn .card>.statusLine{display:none}
+    .rangeReadouts{font-size:10.5px;gap:4px 8px}
+    .timelineControls{gap:4px}
+    .timelineControls button,.timelineControls label,.timelineControls input{font-size:12px}
+    .timelineControls button{min-height:34px;padding:6px 8px}
+    #clipName{min-height:34px}
+    #clipModeLabel{font-size:11px}
+    .previewColumn .row button{min-height:32px;padding:5px 8px;font-size:12px}
+    .previewColumn .card{padding:8px}
+    /* A shorter preview box and no timeline tips (they describe keyboard and mouse
+       shortcuts that a phone does not have) keep the panel inside the first screen. */
+    #stage{max-height:140px}
+    .previewColumn .clipHelp{display:none}
+    #timeLabel{font-size:11px}
+    .timelinePanel{padding-top:4px}
+    .rangeReadouts{gap:2px 8px}
+    /* Two readouts and one row of buttons: START and END are what a phone needs, the
+       length and playhead are on the timeline itself. */
+    #lengthReadout,#currentTimeReadout{display:none}
+    .timelineControls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;align-items:center}
+    #setStart{grid-area:1/1}#setEnd{grid-area:1/2}#newClip{grid-area:1/3}
+    .timelineControls>label{grid-area:2/1/3/4;display:flex;align-items:center;gap:6px;min-width:0}
+    .timelineControls>label input{flex:1;min-width:0}
+    #clipModeLabel{display:none}
+    #startMarker,#endMarker{height:34px}
   }
 
   /* ---- Touch: comfortable targets, no input zoom on iOS ---- */
@@ -311,9 +381,9 @@
       </div>
     </div>
     <div class="headerButtons">
-      <label class="filePick" title="Choose the video to cut">Video<input type="file" id="fileInput" accept="video/*,.mkv,.mov"></label>
+      <label class="filePick" title="Choose the video to cut"><input type="file" id="fileInput" accept="video/*,.mkv,.mov"><span>Choose video</span></label>
       <button id="saveProj">Save Project</button>
-      <label class="filePick" title="Open a saved MercyCut project">Project<input type="file" id="projInput" accept=".json,.mercycut"></label>
+      <label class="filePick" title="Open a saved MercyCut project"><input type="file" id="projInput" accept=".json,.mercycut"><span>Open project</span></label>
       <button id="toggleHelp">Instructions</button>
       <button id="toggleTutorial">Tutorial</button>
     </div>
@@ -394,7 +464,7 @@
     <div class="controlColumn">
       <div class="panelShell">
       <nav class="panelRail" role="tablist" aria-label="Editor panels" aria-orientation="vertical">
-        <button type="button" class="tabBtn" id="tabClips" role="tab" aria-selected="true" aria-controls="panelClips" title="Find clips"><span class="tabIco" aria-hidden="true">✂</span><span>Find</span></button>
+        <button type="button" class="tabBtn" id="tabClips" role="tab" aria-selected="true" aria-controls="panelClips" title="Find clips"><span class="tabIco" aria-hidden="true">✂︎</span><span>Find</span></button>
         <button type="button" class="tabBtn" id="tabLibrary" role="tab" aria-selected="false" aria-controls="panelLibrary" tabindex="-1" title="Clip library"><span class="tabIco" aria-hidden="true">▤</span><span>Clips</span></button>
         <button type="button" class="tabBtn" id="tabTrack" role="tab" aria-selected="false" aria-controls="panelTrack" tabindex="-1" title="Person and tracking"><span class="tabIco" aria-hidden="true">◉</span><span>Person</span></button>
         <button type="button" class="tabBtn" id="tabSize" role="tab" aria-selected="false" aria-controls="panelSize" tabindex="-1" title="Output size"><span class="tabIco" aria-hidden="true">▣</span><span>Size</span></button>
@@ -422,7 +492,6 @@
 
       <div class="card" id="movementCard">
         <h3 style="margin-top:0">Find Best Movement Clips</h3>
-        <p class="panelLead">Finds where your person moves the most.</p>
         <details class="panelMore"><summary>How it works — 4 steps</summary>
         <p>Movement means how far the person you picked moves — left, right, up, down — between samples. The app watches the whole video, measures movement in every window of the clip length you pick below, and picks the windows with the most movement. Singing, music, and quiet talking do not matter here, because we watch movement, not sound.</p>
         <p><b>Steps:</b> 1. Upload a video above. 2. In “Follow a person” below, click the person to follow (Person 1, 2, 3, or 4). If you do not pick one, it will pick the largest, most central person at the start — check it is the right person. 3. Press “Find Best Movement Clips” here. It will sample the video, find the best clips, and track the person in each one automatically. 4. When tracking hits 100%, the clip is ready to export — no Review click, no Approve click. Just tick the clips you want in My Clips and press “Save Picked Clips”, or press Export on a single clip. If a live Export comes out choppy (about 4 frames a second), press “Export Offline (smooth)” on that clip instead — it renders frame by frame at 30fps, slower to export, but smooth to watch.<br><b>More than one person on screen:</b> leave “Clip every person separately” ticked and the scanner follows each person on its own and cuts one clip per person. Everyone gets one clip before anyone gets a second one, but the total is still capped by “Find up to … clips in total”: if more people are on screen than that number, the people left over get no clip. Raise the limit before you scan if you want everyone covered. A moment only becomes a clip when that person is in the frame for the whole window, their head is inside the exported frame, and they actually move. Untick it if you only want the one person you picked.</p>
@@ -439,8 +508,9 @@
         </details>
         <div class="row"><label><input type="checkbox" id="movementAllPeople" checked> <span id="movementAllPeopleText">Clip every person separately</span></label></div>
         <div class="row"><label>Find up to <input id="movementCount" type="number" min="1" max="20" value="5" style="width:64px"> clips in total</label><label>Clip length <select id="movementClipLength"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="300">5 minutes</option></select></label><label>Check movement every <select id="movementSample"><option value="2">2 seconds (most accurate, slower)</option><option value="5" selected>5 seconds (balanced)</option><option value="10">10 seconds (fastest, rougher)</option></select></label><label>Skip first <input id="movementSkipMinutes" type="number" min="0" max="600" value="0" style="width:64px"> minutes</label></div>
-<details class="panelMore"><summary>Best moment &amp; how clips are scored</summary>
-        <div class="row"><label>Best moment means <select id="movementMomentFocus"><option value="balanced" selected>Balanced — most total movement</option><option value="sustained">Sustained action — steady, no long stills</option><option value="big">Big gestures — peaks and wide moves</option></select></label></div>        <p style="font-size:0.9em"><b>How the best moments are picked:</b> the video is checked in overlapping windows — each one starts a quarter of a clip length after the one before — so a burst that straddles two windows is not cut in half. A window is scored on how far the person actually moved, how much of the window they kept moving, and how steady that movement was. One huge jump (the tracker landing on someone else) is capped, so a swap can never win a window. Two moments for the same person never overlap by more than 30%, so one busy stretch cannot fill the whole list, and every person gets their best moment before anyone gets a second.</p></details>
+        <div class="row"><label>Best moment means <select id="movementMomentFocus"><option value="balanced" selected>Balanced — most total movement</option><option value="sustained">Sustained action — steady, no long stills</option><option value="big">Big gestures — peaks and wide moves</option></select></label></div>
+        <details class="panelMore"><summary>Best moment &amp; how clips are scored</summary>
+                <p style="font-size:0.9em"><b>How the best moments are picked:</b> the video is checked in overlapping windows — each one starts a quarter of a clip length after the one before — so a burst that straddles two windows is not cut in half. A window is scored on how far the person actually moved, how much of the window they kept moving, and how steady that movement was. One huge jump (the tracker landing on someone else) is capped, so a swap can never win a window. Two moments for the same person never overlap by more than 30%, so one busy stretch cannot fill the whole list, and every person gets their best moment before anyone gets a second.</p></details>
         <div class="row"><button id="movementFind">Find Best Movement Clips</button><button id="movementStop" disabled>Stop Movement Search</button></div>
         <details class="panelMore"><summary>Voice timing fix (lip sync)</summary>
         <h4 style="margin-bottom:0">Voice timing fix — for an original that is already out of sync</h4>
@@ -451,7 +521,9 @@
         <p><b>Refine what counts as a person (logos):</b> Logos are usually small, in a corner, and never move. A real person is bigger and moves. Use these to stop logo hands being picked up as a person.</p>
         <div class="row"><label>Only pick people I am sure about <select id="personConfidence"><option value="0.5">50% sure (more people, more false logos)</option><option value="0.65" selected>65% sure (balanced)</option><option value="0.8">80% sure (only very sure people)</option></select></label><label>Minimum person size <select id="personMinSize"><option value="0">Any size</option><option value="medium" selected>Medium (at least 15% wide, 25% tall)</option><option value="large">Large (at least 25% wide, 40% tall)</option></select></label><label><input id="personIgnoreCorners" type="checkbox" checked> Ignore small people in corners (logos)</label></div>
         </details>
+        <details class="panelMore"><summary>Time estimate</summary>
         <div id="movementEstimate" class="statusLine" aria-live="polite">Load a video to see time estimates. Estimates update when you change any option above.</div>
+        </details>
         <div id="movementStatus" class="statusLine" aria-live="polite">Load a video, pick a person, then press Find Best Movement Clips. Clips will be about 2 minutes long (90 to 150 seconds).</div>
       </div>
       </div>
@@ -489,7 +561,6 @@
         <div class="row"><button id="detectPeople">Find people again</button></div>
         <div id="detectionInfo" aria-live="polite">Choose a video to find people in the current frame.</div>
         <div id="personPicker" aria-label="People found in this frame"></div>
-        <p class="warn">Numbered boxes show person detections on the current frame. Numbers are ordered from left to right and may change as you scrub.</p>
         <div id="selInfo" class="warn">No person selected. Click a numbered box or Person button under the video.</div>
         <div class="row"><button id="clearSel">Change person</button></div>
         <div class="row">
@@ -503,8 +574,8 @@
         <div class="row"><label for="trackingSmoothness">Crop smoothness <input id="trackingSmoothness" type="range" min="0" max="100" value="55"></label><span id="trackingSmoothnessValue">55%</span></div>
         <div class="row"><label for="trackingDetail">Track every <select id="trackingDetail"><option value="frame" selected>frame (smoothest — slowest)</option><option value="0.1">0.1 s (very detailed)</option><option value="0.5">0.5 s (faster)</option><option value="1">1 s (fastest)</option></select></label></div>
         <details class="panelMore"><summary>How tracking works &amp; privacy</summary>
-        <p>Every frame follows all 30 frames per second. Tracking keeps running when you switch tabs or minimise this window, and the person is retried on every frame before a moment is treated as empty.</p>
-        <p>Tracking follows the detected person whose centre is nearest to the last position. Each frame is tried twice — nearest match within 60% of the video width at 50% confidence, then a relaxed match within 90% at 35% — and any frame still empty is retried at full resolution before it counts as “no person”. A clip is only cut across moments where a person was found: footage where nobody is detected is trimmed off the ends, and a gap in the middle splits the clip into separate clips. Manual keyframes can still correct any sample.</p>
+        <p>Every frame follows all 30 frames per second. Tracking keeps running when you switch tabs or minimise this window, and a short gap where the person was missed is filled in from the frames either side before a moment is treated as empty.</p>
+        <p>Tracking follows the detected person whose centre is nearest to the last position. Each frame is tried twice — nearest match within 60% of the video width at 50% confidence, then a relaxed match within 90% at 15% — and the match still has to be about the same height as the person already followed, so a taller passer-by close to them is refused. A stretch of a third of a second or less where the person was still not matched is filled in from the frames either side; a longer one counts as “no person”. A clip is only cut across moments where a person was found: footage where nobody is detected is trimmed off the ends, and a gap in the middle splits the clip into separate clips. Manual keyframes can still correct any sample.</p>
         <p>Privacy and downloads: your video stays in this tab. First use downloads MediaPipe's vision runtime from jsDelivr and the EfficientDet-Lite2 person model from Google; only video frames being analyzed are used locally. The page has no analytics or upload feature: a cloud link you paste is only opened in a new tab, and the clip is saved on your device for you to drop in. MediaPipe and the EfficientDet-Lite0 model are Apache-2.0.</p>
         </details>
         <progress id="trackProgress" value="0" max="100"></progress>
@@ -537,8 +608,8 @@
 
       <div id="panelCaptions" role="tabpanel" aria-labelledby="tabCaptions" tabindex="0" hidden>
       <div class="card" id="captionsCard">
-        <h3 style="margin-top:0">Captions (CC) — for the clip you have open <span id="ccCount" class="ccCount" hidden></span></h3>
-        <p>Closed captions for one clip at a time. Let the app listen to the clip and write them, or type them yourself. Nothing is uploaded: the clip's own audio is read in this tab, and the caption model downloads once on first use.</p>
+        <h3 style="margin-top:0">Captions (CC)<span class="ccSub"> — for the clip you have open</span> <span id="ccCount" class="ccCount" hidden></span></h3>
+        <p>One clip at a time — let the app write the lines, or type them. Nothing is uploaded; the caption model downloads once on first use.</p>
         <div class="row"><button id="ccGenerate">Generate captions from this clip's audio</button><button id="ccStop" disabled>Stop</button></div>
         <progress id="ccProgress" value="0" max="100"></progress>
         <div id="ccStatus" class="statusLine" aria-live="polite">Open a clip, then generate captions. The clip plays silently in this tab while the app listens — about as long as the clip itself.</div>
@@ -552,7 +623,7 @@
         <div class="row">
           <button id="ccDownloadSrt">Download .srt</button>
           <button id="ccDownloadVtt">Download .vtt</button>
-          <label>Load captions <input type="file" id="ccFile" accept=".srt,.vtt,text/plain"></label>
+          <label class="filePick" title="Load an .srt or .vtt file"><input type="file" id="ccFile" accept=".srt,.vtt,text/plain"><span>Load captions</span></label>
           <button id="ccClear" class="danger">Clear captions</button>
         </div>
         <details class="clipHelp"><summary>How captions work</summary>
@@ -745,6 +816,13 @@ function currentCrop(){
   return computeCrop(video.videoWidth, video.videoHeight, os.w, os.h, c?c.cx:null, c?c.cy:null);
 }
 
+// A phone gets rotated and a window gets resized; without this the gold crop box kept
+// the size and place it had before, because nothing redrew it.
+let previewResizeTimer=0;
+window.addEventListener('resize',()=>{
+  clearTimeout(previewResizeTimer);
+  previewResizeTimer=setTimeout(()=>{ if(typeof drawPreview==='function') drawPreview(); },120);
+});
 // --- Preview ---
 function drawPreview(){
   renderCandidates();
@@ -758,6 +836,7 @@ function drawPreview(){
   cropBox.style.display = 'block';
   cropBox.style.left = left+'px'; cropBox.style.top = top+'px';
   cropBox.style.width = Math.max(10, crop.w*scaleX)+'px'; cropBox.style.height = Math.max(10, crop.h*scaleY)+'px';
+  cropBox.classList.toggle('tagInside', top < 24);
   // Output preview canvas
   const os = outSize();
   const dispH = 320, dispW = Math.round(dispH * os.w/os.h);
@@ -1417,6 +1496,8 @@ async function detectPeopleForTracking(v,ctx,canvas,model,scale){
 const PERSON_SIZE_MIN=0.6, PERSON_SIZE_MAX=1.7;       // allowed height change between neighbouring samples
 const PERSON_ANCHOR_MIN=0.45, PERSON_ANCHOR_MAX=2.4;   // allowed change from the height of the person picked in the scan
 const PERSON_STEP_PER_SECOND=1.2;                     // frame widths a person can actually cover in a second
+const TRACK_INTERPOLATE_GAP=0.34;                     // longest missed stretch bridged (ten frames at 30fps), not cut out
+const TRACK_RETRY_CONFIDENCE=0.15;                    // the looser pass exists to catch a dimly seen person, not to invent one
 function nearestPerson(persons,target,maxDistance,minScore,opts){
   const o=opts||{}, lastH=o.lastH>0?o.lastH:0, anchorH=o.anchorH>0?o.anchorH:0, maxStep=o.maxStep>0?o.maxStep:0;
   let best=null,bestDistance=Infinity;
@@ -1494,7 +1575,11 @@ async function runAutomaticTracking(c){
           // Retry the same frame with a looser match before this frame counts as empty.
           // Only the reach and the confidence are relaxed now: the size, step and
           // overlap checks are exactly what stop the looser pass taking a passer-by.
-          best=nearestPerson(persons,aim,v.videoWidth*.90,.35,gates);
+          // The confidence was 0.35, which in a crowd dropped the person being followed
+          // for the one frame in three where the detector was not sure about them. At
+          // 0.15 they are still matched, and the size and stride checks still refuse
+          // the passer-by standing next to them.
+          best=nearestPerson(persons,aim,v.videoWidth*.90,TRACK_RETRY_CONFIDENCE,gates);
           if(best)relaxedCount++;
         }
         point=best?{t,cx:best.cx,cy:best.cy,confidence:best.confidence,w:best.w,h:best.h,lost:false}:{t,cx:last.cx,cy:last.cy,confidence:0,lost:true};
@@ -1523,7 +1608,7 @@ async function runAutomaticTracking(c){
       c.trackingProgress=Math.round(done/times.length*100);
       if(sel===clips.indexOf(c)){
         $('trackProgress').value=c.trackingProgress;
-        $('trackStatus').textContent='Tracking frame '+done+' of '+times.length+' · '+c.trackingProgress+'%'+(lostTimes.length?' · '+lostTimes.length+' frame(s) with no person so far (each is retried after this pass)':'')+(remaining>0?' · about '+fmtDuration(remaining)+' left':'')+' · safe to switch tabs';
+        $('trackStatus').textContent='Tracking frame '+done+' of '+times.length+' · '+c.trackingProgress+'%'+(lostTimes.length?' · '+lostTimes.length+' frame(s) with no person so far (short gaps are filled in afterwards)':'')+(remaining>0?' · about '+fmtDuration(remaining)+' left':'')+' · safe to switch tabs';
       }
       if(n%15===0){renderTrackingOverlay(persons,best,point,t);if(n%60===0)renderClips();}
       await trackingYieldNow();
@@ -1531,49 +1616,44 @@ async function runAutomaticTracking(c){
   }finally{
     keepTrackingAlive(false);releaseWakeLock();
   }
-  // Second pass: frames that are still empty get one more try, at full resolution,
-  // aimed between the nearest frames where the person WAS found. Only then is a
-  // frame treated as having nobody in it.
-  const missing=points.filter(p=>p.lost);
-  let recovered=0;
-  if(missing.length){
-    const fullCanvas=document.createElement('canvas');fullCanvas.width=v.videoWidth;fullCanvas.height=v.videoHeight;
-    const fullCtx=fullCanvas.getContext('2d');
-    try{
-      keepTrackingAlive(true);
-      for(let i=0;i<missing.length;i++){
-        if(trackStop)break;
-        const p=missing[i],index=points.indexOf(p);
-        const before=points.slice(0,index).reverse().find(q=>!q.lost),after=points.slice(index+1).find(q=>!q.lost);
-        const aim=before&&after?{cx:(before.cx+after.cx)/2,cy:(before.cy+after.cy)/2}:(before||after||last);
-        try{
-          await seekTrackingVideo(v,p.t);
-          const persons=await detectPeopleForTracking(v,fullCtx,fullCanvas,model,1);
-          // A frame filled in from its neighbours gets the same identity checks: the
-          // height of the person either side of it, and only as far from their
-          // midpoint as the gap allows.
-          const nearH=(before&&before.h>0)?before.h:((after&&after.h>0)?after.h:lastH);
-          // With no found frame either side there is nothing to measure a stride from,
-          // so the only limit left is the person's size and the lower confidence.
-          const gap=(before||after)?Math.max(p.t-((before&&before.t)||p.t),((after&&after.t)||p.t)-p.t):(c.end-c.start);
-          const found=nearestPerson(persons,aim,v.videoWidth*.45,.30,{lastH:nearH,anchorH,maxStep:v.videoWidth*PERSON_STEP_PER_SECOND*Math.max(1/60,gap)});
-          if(found){p.cx=found.cx;p.cy=found.cy;p.confidence=found.confidence;p.w=found.w;p.h=found.h;p.lost=false;p.recovered=true;recovered++;cache.set(p.t.toFixed(3),{...p});last={cx:p.cx,cy:p.cy};}
-        }catch(err){}
-        if(sel===clips.indexOf(c))$('trackStatus').textContent='Retrying frames where no person was found: '+(i+1)+' of '+missing.length+' (recovered '+recovered+')…';
-        await trackingYieldNow();
+  // Frames the pass could not match are filled in from the frames either side, as
+  // long as the gap is short. Re-detecting those frames at full resolution used to be
+  // the answer, but in a crowd it mostly found the wrong person or nobody: a stretch of
+  // two or three frames where the followed person's box fell under the threshold is
+  // not a place they stopped existing. Filling in between two frames where they WERE
+  // found follows the line they walked and cannot invent anyone — there is no detection
+  // to be wrong about. A gap longer than TRACK_INTERPOLATE_GAP stays empty, so a scene
+  // where nobody is there still splits the clip instead of being smoothed over.
+  let filled=0;
+  for(let i=0;i<points.length;i++){
+    if(!points[i].lost)continue;
+    let j=i;while(j<points.length&&points[j].lost)j++;
+    const before=points[i-1],after=points[j];
+    if(before&&after&&after.t-before.t<=TRACK_INTERPOLATE_GAP+1e-6){
+      const span=after.t-before.t;
+      for(let k=i;k<j;k++){
+        const q=points[k],f=span>0?(q.t-before.t)/span:0.5;
+        q.cx=before.cx+(after.cx-before.cx)*f;
+        q.cy=before.cy+(after.cy-before.cy)*f;
+        q.w=before.w+(after.w-before.w)*f;
+        q.h=before.h+(after.h-before.h)*f;
+        q.confidence=0;q.lost=false;q.interpolated=true;
+        cache.set(q.t.toFixed(3),{...q});
+        filled++;
       }
-    }finally{keepTrackingAlive(false);releaseWakeLock();}
-    lostTimes=points.filter(p=>p.lost).map(p=>p.t);
-    log('Retried '+missing.length+' frame(s) with no person at full resolution: '+recovered+' recovered.');
+    }
+    i=j-1;
   }
+  if(filled)log('Filled '+filled+' missed frame(s) from the frames either side.');
+  lostTimes=points.filter(p=>p.lost).map(p=>p.t);
   c.track=points;c.trackingProgress=100;c.trackingTargetId=targetId;c.sourceIdentity=sid;c.trackingAttempts=0;
   const runs=foundRuns(points);
   if(!runs.length){
     c.trackingStatus='no-person';c.trackingValidated=false;c.approvalState='rejected';c.reviewed=false;
-    c.trackingError='No person was found anywhere in this scene ('+points.length+' frames checked, every empty frame retried), so no clip was cut. Nothing from this range will be exported.';
+          c.trackingError='No person was found anywhere in this scene ('+points.length+' frames checked, with every short gap filled in), so no clip was cut. Nothing from this range will be exported.';
     c.exportStatus='not-exported';c.exportError='';projectDirty=true;renderClips();
     if(sel===clips.indexOf(c)){$('trackProgress').value=100;$('trackStatus').textContent=clipTrackingLabel(c);renderLostJumps(c);drawPreview();}
-    log('No clip cut for '+c.name+': nobody was found in that scene after '+points.length+' frame checks and a full-resolution retry.');
+    log('No clip cut for '+c.name+': nobody was found in that scene after '+points.length+' frame checks and filling in the short gaps.');
     return;
   }
   const originalStart=c.start,originalEnd=c.end;
@@ -1631,7 +1711,7 @@ async function detectPeopleAtCurrentFrame(requestId){
         $('autoTrack').textContent='Retry Tracking for Clip';}
     }
     if(!candidates.length){
-      $('detectionInfo').textContent='No people found in this frame, even after checking centre persons at lower confidence. Try: scrub 1 second forward or back and press Find people again, or set Minimum person size to Any and Only pick people to 50% sure, then press Find people again. You can also drag the gold crop box onto the person as a manual frame.';
+      $('detectionInfo').textContent='No people found in this frame. Scrub a second forward or back and press Find people again, or drag the gold box onto the person.';
       if(priorAnchor){$('selInfo').textContent='Your selection is saved, but no person was found in this frame. Tracking will hold its last position here.';}
       log('No people detected at '+fmtFull(frameTime)+'. Try another frame or use manual keyframes.');
     }else if(candidates.length===1&&!priorAnchor){
@@ -2480,7 +2560,12 @@ async function ccGenerate(){
     ccStatus('Loading the caption model (first time only, about 40 MB — keep this tab open)…');
     const pipe=await ccTranscriber();
     ccStatus('Writing captions… this usually takes about as long as the clip did.');
-    const result=await pipe(audio,{language:'en',task:'transcribe',chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+    // whisper-*.en models are English-only and transformers.js refuses `language` or
+    // `task` for them ("Cannot specify `task` or `language` for an English-only model"),
+    // which stopped every caption run before it transcribed anything. Only the
+    // multilingual checkpoints take those options.
+    const englishOnly=/\.en$|english/i.test(CC_MODEL);
+    const result=await pipe(audio,englishOnly?{chunk_length_s:30,stride_length_s:5,return_timestamps:true}:{language:'en',task:'transcribe',chunk_length_s:30,stride_length_s:5,return_timestamps:true});
     const chunks=(result&&Array.isArray(result.chunks)&&result.chunks.length)
       ?result.chunks
       :[{text:(result&&result.text)||'',timestamp:[0,audio.length/CC_SAMPLE_RATE]}];
