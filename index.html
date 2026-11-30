@@ -1079,7 +1079,7 @@ function clearMotionTrail(){ motionTrail=[]; const cv=$('trailCanvas'); if(cv){ 
 // Detection results keyed by source + followed person. The movement search and the
 // per-clip tracker both use this, so a frame is never paid for twice.
 function trackingCacheFor(sid,targetId){
-  const key=sid+'::'+targetId+'::v2relaxed';
+  const key=sid+'::'+targetId+'::v3gated';
   if(!sourceTrackingCache.has(key))sourceTrackingCache.set(key,new Map());
   return sourceTrackingCache.get(key);
 }
@@ -1127,15 +1127,28 @@ async function detectPeopleForTracking(v,ctx,canvas,model,scale){
   const preds=await model.detect(canvas);
   return preds.filter(p=>p.class==='person').map(p=>({cx:(p.bbox[0]+p.bbox[2]/2)/scale,cy:(p.bbox[1]+p.bbox[3]/2)/scale,w:p.bbox[2]/scale,h:p.bbox[3]/scale,confidence:p.score}));
 }
-function nearestPerson(persons,target,maxDistance,minScore,lastH){
+// Identity checks, not smoothing. In a crowd the nearest centre is often the wrong
+// person: a closer adult, a child beside them, someone walking past. Two checks keep
+// the match on the person already followed — their height, which does not change
+// from one sample to the next, and how far they can physically have walked since the
+// last sample they were found in. A neighbour 2-3 times taller (the usual failure in
+// a parade crowd) fails both, so the frame counts as "person not found" and the crop
+// holds instead of sliding onto the stranger.
+const PERSON_SIZE_MIN=0.6, PERSON_SIZE_MAX=1.7;       // allowed height change between neighbouring samples
+const PERSON_ANCHOR_MIN=0.45, PERSON_ANCHOR_MAX=2.4;   // allowed change from the height of the person picked in the scan
+const PERSON_STEP_PER_SECOND=1.2;                     // frame widths a person can actually cover in a second
+function nearestPerson(persons,target,maxDistance,minScore,opts){
+  const o=opts||{}, lastH=o.lastH>0?o.lastH:0, anchorH=o.anchorH>0?o.anchorH:0, maxStep=o.maxStep>0?o.maxStep:0;
   let best=null,bestDistance=Infinity;
   for(const p of persons){
-    // Size gate: with several people in frame the nearest centre can be the wrong
-    // person (a child beside an adult, or someone walking past). Ignore boxes that
-    // are wildly taller/shorter than the person we were following.
-    if(lastH>0&&p.h>0){const ratio=p.h/lastH;if(ratio<0.5||ratio>2.0)continue;}
+    if(p.h>0){
+      if(lastH>0){const ratio=p.h/lastH;if(ratio<PERSON_SIZE_MIN||ratio>PERSON_SIZE_MAX)continue;}
+      if(anchorH>0){const ratio=p.h/anchorH;if(ratio<PERSON_ANCHOR_MIN||ratio>PERSON_ANCHOR_MAX)continue;}
+    }
     const d=Math.hypot(p.cx-target.cx,p.cy-target.cy);
-    if(d<bestDistance){bestDistance=d;best=p;}
+    if(d>=bestDistance)continue;
+    if(maxStep>0&&d>maxStep)continue;
+    bestDistance=d;best=p;
   }
   if(!best||bestDistance>maxDistance)return null;
   if(minScore!=null&&Number.isFinite(best.confidence)&&best.confidence<minScore)return null;
@@ -1169,7 +1182,13 @@ async function runAutomaticTracking(c){
   const cache=trackingCacheFor(sid,targetId);
   const times=trackingFrameTimes(c.start,c.end);
   if(times.length>4000)log('This clip needs '+times.length+' frame checks, which will take a while. Tracking saves as it goes: leave the tab open and you can switch away.');
-  let last=anchor,points=[],lostTimes=[],relaxedCount=0,lastH=Number(c.targetAnchor&&c.targetAnchor.h)||0;
+  const anchorH=Number(anchor&&anchor.h)||0;
+  let last=anchor,points=[],lostTimes=[],relaxedCount=0,lastH=anchorH,lastGoodT=null;
+  // The speed the person was last seen walking at, so the next frame is looked for
+  // where they should be rather than where they were. Someone striding quickly is not
+  // left behind by the step limit, and someone standing still does not look closer
+  // to the last position than the person actually moving away from it.
+  let vel={x:0,y:0};
   const startedAt=Date.now();
   keepTrackingAlive(true);requestWakeLock();
   try{
@@ -1182,18 +1201,44 @@ async function runAutomaticTracking(c){
       else{
         await seekTrackingVideo(v,t);
         persons=await detectPeopleForTracking(v,ctx,canvas,model,scale);
-        best=nearestPerson(persons,last,v.videoWidth*.60,.50,lastH);
+        // How far the person could have walked since the last sample they were found
+        // in. It opens up by itself after a hidden stretch, so someone briefly blocked
+        // by the crowd is re-acquired instead of being lost for good; between two
+        // neighbouring frames it stays a tight limit.
+        const sinceGood=lastGoodT==null?0:t-lastGoodT;
+        const stepAllowance=lastGoodT==null?0:Math.min(v.videoWidth,v.videoWidth*PERSON_STEP_PER_SECOND*Math.max(1/60,sinceGood));
+        const aim=(lastGoodT!=null&&(vel.x||vel.y))?{cx:last.cx+vel.x*Math.min(sinceGood,0.5),cy:last.cy+vel.y*Math.min(sinceGood,0.5)}:last;
+        const gates={lastH,anchorH,maxStep:stepAllowance};
+        best=nearestPerson(persons,aim,v.videoWidth*.60,.50,gates);
         if(!best){
           // Retry the same frame with a looser match before this frame counts as empty.
-          best=nearestPerson(persons,last,v.videoWidth*.90,.35);
+          // Only the reach and the confidence are relaxed now: the size, step and
+          // overlap checks are exactly what stop the looser pass taking a passer-by.
+          best=nearestPerson(persons,aim,v.videoWidth*.90,.35,gates);
           if(best)relaxedCount++;
         }
-        point=best?{t,cx:best.cx,cy:best.cy,confidence:best.confidence,lost:false}:{t,cx:last.cx,cy:last.cy,confidence:0,lost:true};
+        point=best?{t,cx:best.cx,cy:best.cy,confidence:best.confidence,w:best.w,h:best.h,lost:false}:{t,cx:last.cx,cy:last.cy,confidence:0,lost:true};
         cache.set(key,point);
       }
       points.push(point);
-      if(point.lost)lostTimes.push(t);
-      else{last={cx:point.cx,cy:point.cy};if(best)lastTrackBox={w:best.w,h:best.h};if(best&&best.h>0)lastH=best.h;pushMotionTrail(t,point.cx,point.cy);}
+      if(point.lost){lostTimes.push(t);vel={x:vel.x*0.6,y:vel.y*0.6};}
+      else{
+        if(lastGoodT!=null){
+          const dtp=Math.max(1/60,t-lastGoodT);
+          if(dtp<=0.25)vel={x:vel.x*0.5+(point.cx-last.cx)/dtp*0.5,y:vel.y*0.5+(point.cy-last.cy)/dtp*0.5};
+          else vel={x:0,y:0};
+        }
+        if(point.h>0){
+          lastTrackBox={w:point.w,h:point.h};
+          // The newest box used to replace the remembered size outright, so a single
+          // loose match redefined "this person" and every later frame was judged
+          // against the wrong height. A slow average keeps it honest and still lets
+          // someone walking towards the camera grow.
+          lastH=lastH>0?lastH*0.85+point.h*0.15:point.h;lastGoodT=t;
+        }
+        last={cx:point.cx,cy:point.cy};
+        pushMotionTrail(t,point.cx,point.cy);
+      }
       const done=n+1,elapsed=(Date.now()-startedAt)/1000,perFrame=elapsed/Math.max(1,done),remaining=Math.round(perFrame*(times.length-done));
       c.trackingProgress=Math.round(done/times.length*100);
       if(sel===clips.indexOf(c)){
@@ -1224,8 +1269,15 @@ async function runAutomaticTracking(c){
         try{
           await seekTrackingVideo(v,p.t);
           const persons=await detectPeopleForTracking(v,fullCtx,fullCanvas,model,1);
-          const found=nearestPerson(persons,aim,v.videoWidth*.45,.30);
-          if(found){p.cx=found.cx;p.cy=found.cy;p.confidence=found.confidence;p.lost=false;p.recovered=true;recovered++;cache.set(p.t.toFixed(3),{...p});last={cx:p.cx,cy:p.cy};}
+          // A frame filled in from its neighbours gets the same identity checks: the
+          // height of the person either side of it, and only as far from their
+          // midpoint as the gap allows.
+          const nearH=(before&&before.h>0)?before.h:((after&&after.h>0)?after.h:lastH);
+          // With no found frame either side there is nothing to measure a stride from,
+          // so the only limit left is the person's size and the lower confidence.
+          const gap=(before||after)?Math.max(p.t-((before&&before.t)||p.t),((after&&after.t)||p.t)-p.t):(c.end-c.start);
+          const found=nearestPerson(persons,aim,v.videoWidth*.45,.30,{lastH:nearH,anchorH,maxStep:v.videoWidth*PERSON_STEP_PER_SECOND*Math.max(1/60,gap)});
+          if(found){p.cx=found.cx;p.cy=found.cy;p.confidence=found.confidence;p.w=found.w;p.h=found.h;p.lost=false;p.recovered=true;recovered++;cache.set(p.t.toFixed(3),{...p});last={cx:p.cx,cy:p.cy};}
         }catch(err){}
         if(sel===clips.indexOf(c))$('trackStatus').textContent='Retrying frames where no person was found: '+(i+1)+' of '+missing.length+' (recovered '+recovered+')…';
         await trackingYieldNow();
