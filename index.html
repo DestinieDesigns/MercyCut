@@ -2,97 +2,245 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="MercyCut Web — find and cut the moments with the most movement from a service video, right in your browser. Nothing is uploaded.">
 <meta name="theme-color" content="#4b0082">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234b0082'/%3E%3Cpath d='M25 18l22 14-22 14z' fill='%23ffc107'/%3E%3C/svg%3E">
 <title>MercyCut Web v2 — Movement Clips</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;height:100vh;overflow:hidden;background:#1d0a38;color:#fdf6e3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;display:flex;flex-direction:column}
-  header{padding:14px 18px;border-bottom:4px solid #ffc107;background:linear-gradient(90deg,#4b0082,#2a0a68);flex:none;max-height:46vh;overflow-y:auto;overscroll-behavior:contain} h1{margin:0 0 4px;font-size:20px} p{margin:4px 0;color:#f3e9d2} .homTag{color:#ffd54f;font-weight:800;letter-spacing:.4px} header h2{font-size:16px} header h3{font-size:15px;margin:10px 0 2px} header video{margin:4px 0;border:1px solid #6a1b9a;border-radius:6px} header a{color:#ffd54f}
-  .wrap{width:100%;max-width:none;margin:0;padding:10px 14px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-  .editorShell{display:grid;grid-template-columns:300px minmax(360px,1.5fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
-  .clipSidebar,.previewColumn,.controlColumn{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-  .clipSidebar{display:flex;flex-direction:column;background:#2a1050;border:1px solid #6a1b9a;border-radius:10px;padding:12px}
-  .previewColumn .card,.controlColumn .card{margin-bottom:10px}
-  @media(max-width:1100px){.editorShell{grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(360px,1fr) minmax(280px,.8fr);overflow-y:auto}.clipSidebar{grid-row:1 / span 2}.previewColumn{grid-column:2;grid-row:1}.controlColumn{grid-column:2;grid-row:2;overflow:visible}}
-  @media(max-width:760px){body{height:auto;min-height:100vh;overflow:auto}.wrap{overflow:visible}.editorShell{display:flex;flex-direction:column;overflow:visible}.clipSidebar{max-height:45vh}.previewColumn,.controlColumn{overflow:visible}}
-  button{background:#6a1b9a;color:#fff;border:1px solid #ffc107;padding:8px 12px;border-radius:6px;cursor:pointer}
-  button:hover{background:#4b0082} button:disabled{opacity:.5}
-  input,select{background:#fff8e7;color:#2a0a68;border:1px solid #ffc107;border-radius:4px;padding:6px}
-  .card{background:#2e1557;border:1px solid #6a1b9a;border-radius:10px;padding:12px;margin-bottom:12px}
-  #stage{position:relative;background:#000;border:2px solid #ffc107;overflow:hidden;aspect-ratio:16/9}
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#1d0a38;--bg-2:#2a1050;--card:#2e1557;--card-2:#241040;
+    --line:#6a1b9a;--line-soft:#4a2178;--purple:#4b0082;--purple-2:#6a1b9a;
+    --gold:#ffc107;--gold-2:#ffd54f;--cream:#fdf6e3;--muted:#e8dcc0;--dim:#ded5eb;
+    --radius:12px;--gap:10px;
+  }
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--cream);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    font-size:15px;line-height:1.45;display:flex;flex-direction:column;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
+    border-bottom:4px solid var(--gold);background:linear-gradient(120deg,#4b0082,#2a0a68 70%);
+    flex:none;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;
+  }
+  header h1{margin:0 0 4px;font-size:19px;line-height:1.25}
+  header h2{font-size:16px;margin:12px 0 4px}
+  header h3{font-size:15px;margin:10px 0 2px}
+  header p{margin:5px 0;color:#f3e9d2;max-width:900px}
+  header video{margin:6px 0;width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:8px;background:#000}
+  header a{color:var(--gold-2);word-break:break-word}
+  header button{margin:4px 6px 4px 0}
+  p{margin:6px 0;color:#f3e9d2}
+  .homTag{color:var(--gold-2);font-weight:800;letter-spacing:.4px}
+  .wrap{width:100%;padding:var(--gap);display:flex;flex-direction:column;gap:var(--gap);flex:1;min-height:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:var(--gap);min-width:0}
+  .card:last-child{margin-bottom:0}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card h4{font-size:14px;margin:14px 0 4px;color:var(--gold-2)}
+  button{
+    background:var(--purple-2);color:#fff;border:1px solid var(--gold);border-radius:8px;
+    padding:9px 13px;font:inherit;font-weight:600;min-height:40px;cursor:pointer;
+    transition:background .15s ease;
+  }
+  button:hover{background:var(--purple)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
+  input,select{
+    background:#fff8e7;color:#2a0a68;border:1px solid var(--gold);border-radius:6px;
+    padding:8px;font:inherit;max-width:100%;
+  }
+  input[type=file]{background:transparent;color:var(--cream);border:0;padding:6px 0}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);vertical-align:-3px;flex:none}
+  input[type=range]{padding:0;accent-color:var(--gold)}
+  label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;color:#f3e9d2}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .row input[type=range]{flex:1;min-width:110px}
+  .mutedSmall{font-size:12px;color:var(--dim)}
+  .statusLine{font-size:12.5px;color:var(--dim);min-height:20px;overflow-wrap:anywhere}
+  .warn{color:var(--gold-2)}
+  .ok{color:#8ce99e}
+  progress{width:100%;height:10px;accent-color:var(--gold)}
+
+  /* ---- Editor shell: one column on phones, two on tablets, three on laptops+ ---- */
+  .editorShell{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+  .clipSidebar{order:3;display:flex;flex-direction:column;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+  .previewColumn{order:1;min-width:0}
+  .controlColumn{order:2;min-width:0}
+  .previewColumn .card,.controlColumn .card{margin-bottom:var(--gap)}
+
+  /* ---- Stage ---- */
+  #stage{position:relative;background:#000;border:2px solid var(--gold);border-radius:8px;overflow:hidden;aspect-ratio:16/9;width:100%;max-height:60vh}
   #stage video{width:100%;height:100%;object-fit:contain;display:block}
-  #cropBox{position:absolute;border:3px solid #ffc107;box-shadow:0 0 0 9999px rgba(0,0,0,.35);cursor:move;touch-action:none}
-  #cropBox .tag{position:absolute;top:-22px;left:0;background:#ffc107;color:#2a0a68;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px}
-  #candidates{position:absolute;inset:0;pointer-events:none}
-  #trackingOverlay{position:absolute;inset:0;pointer-events:none}
+  #cropBox{position:absolute;border:3px solid var(--gold);box-shadow:0 0 0 9999px rgba(0,0,0,.35);cursor:move;touch-action:none}
+  #cropBox .tag{position:absolute;top:-22px;left:0;background:var(--gold);color:#2a0a68;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  #candidates,#trackingOverlay{position:absolute;inset:0;pointer-events:none}
   #trailCanvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
   .trackBox{position:absolute;border:3px solid rgba(46,204,113,.95);border-radius:50%;box-shadow:0 0 28px 10px rgba(46,204,113,.55), inset 0 0 30px rgba(46,204,113,.25);background:radial-gradient(ellipse at center, rgba(46,204,113,.20) 0%, rgba(46,204,113,.06) 60%, transparent 75%)}
   .trackBox.other{border-color:rgba(170,170,170,.8);border-width:2px;opacity:.55;box-shadow:0 0 16px 6px rgba(170,170,170,.35);background:radial-gradient(ellipse at center, rgba(170,170,170,.15) 0%, transparent 70%)}
   .trackBox.lost{border-color:#e74c3c;border-style:dashed;border-width:4px;box-shadow:0 0 28px 10px rgba(231,76,60,.55), inset 0 0 30px rgba(231,76,60,.25);background:radial-gradient(ellipse at center, rgba(231,76,60,.20) 0%, rgba(231,76,60,.06) 60%, transparent 75%)}
-  .trackBox span{position:absolute;top:-24px;left:0;background:#2ecc71;color:#000;font-size:14px;font-weight:800;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .trackBox span{position:absolute;top:-24px;left:0;background:#2ecc71;color:#000;font-size:13px;font-weight:800;padding:2px 6px;border-radius:4px;white-space:nowrap}
   .trackBox.other span{background:#aaa}
   .trackBox.lost span{background:#e74c3c;color:#fff}
-  .personBox{position:absolute;border:3px solid #ffc107;border-radius:18px;box-shadow:0 0 18px 4px rgba(255,193,7,.45);cursor:pointer;pointer-events:auto}
+  .personBox{position:absolute;border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 18px 4px rgba(255,193,7,.45);cursor:pointer;pointer-events:auto}
   .personBox.dim{opacity:.35}
-  .personBox.sel{border-color:#ffd54f;border-width:5px;opacity:1}
-  .personBox span{position:absolute;top:-24px;left:0;background:#ffc107;color:#2a0a68;font-size:16px;font-weight:800;padding:3px 8px;border-radius:5px;white-space:nowrap}
-  .personBox.sel span{background:#4b0082;color:#ffd54f}
+  .personBox.sel{border-color:var(--gold-2);border-width:5px;opacity:1}
+  .personBox span{position:absolute;top:-24px;left:0;background:var(--gold);color:#2a0a68;font-size:14px;font-weight:800;padding:3px 8px;border-radius:5px;white-space:nowrap}
+  .personBox.sel span{background:var(--purple);color:var(--gold-2)}
   #personPicker{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .personChoice{min-width:112px;min-height:54px;font-weight:700}
   .personChoice .number{font-size:20px;font-weight:900;margin-right:5px}
-  .personChoice.sel{background:#4b0082;border-color:#ffc107;outline:2px solid #ffc107}
-  #detectionInfo{min-height:20px;color:#f3e9d2}
-  #trackStatus{font-size:13px;color:#f3e9d2}
-  .clipSidebar h2{font-size:17px;margin:0 0 8px}.clipTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
-  .clipTools input,.clipTools select{width:100%;min-width:0}.clipList{flex:1;min-height:70px;overflow-y:auto}
-  .clipTools .danger{border-color:#a84f4f;color:#ffb4b4}
-  .clipSidebar>.clipActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px -12px -12px;padding:8px 12px 8px;background:#2a1050;border-top:1px solid #6a1b9a;border-radius:0 0 9px 9px;position:sticky;bottom:0;z-index:2}
-  .clipSidebar>.clipActions button{padding:7px 6px;font-size:12px;line-height:1.15}
-  .clipEmpty{border:1px dashed #6a1b9a;border-radius:8px;padding:12px;background:#241040;color:#e8dcc0;font-size:13px;line-height:1.5}
-  .clipEmpty strong{display:block;margin-bottom:4px;color:#ffd54f;font-size:14px}.clipEmpty p{margin:0}.clipEmpty em{color:#ffd54f;font-style:normal;font-weight:700}
-  .clipCard{border:1px solid #6a1b9a;border-radius:8px;background:#241040;padding:8px;margin:7px 0;cursor:pointer}
-  .clipCard.selected{border:2px solid #ffc107;background:#4b0082}.clipCard-top{display:flex;gap:7px;align-items:center}
-  .clipThumb{position:relative;width:94px;height:58px;flex:none;background:#111 center/cover no-repeat;border-radius:5px;border:1px solid #444}
-  .clipNumber{position:absolute;left:4px;top:4px;background:#111d;color:#fff;padding:1px 5px;border-radius:4px;font-weight:800}
-  .clipTitle{width:100%;min-width:0}.clipTimes,.clipMeta{font-size:12px;color:#e8dcc0;margin-top:5px}
-  .clipActions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.clipActions button{padding:5px 7px;font-size:12px}.clipActions .reviewClipAction{border-color:#a98724;color:#ffe08a}.clipActions .approveClipAction{border-color:#43875a;color:#9ef0b1}
-  .clipCard:focus-visible{outline:3px solid #ffc107;outline-offset:2px}.clipMore{position:relative}.clipMore summary{cursor:pointer;padding:5px 8px;list-style:none}.clipMore summary::-webkit-details-marker{display:none}.clipMore[open]{border:1px solid #555;border-radius:6px;padding:4px}.clipMore button{margin:2px}
+  .personChoice.sel{background:var(--purple);border-color:var(--gold);outline:2px solid var(--gold)}
+  #detectionInfo,#trackStatus{min-height:20px;color:#f3e9d2;font-size:13px}
+  #outCanvas{background:#000;border:1px solid #444;max-height:52vh;max-width:100%}
+
+  /* ---- Caption overlay on the video ---- */
+  #captionOverlay{position:absolute;left:4%;right:4%;bottom:4%;z-index:3;display:none;pointer-events:none;text-align:center}
+  #captionOverlay.on{display:block}
+  #captionOverlay span{display:inline-block;max-width:100%;padding:.18em .55em;border-radius:8px;background:rgba(8,4,20,.68);color:#fff;font-weight:800;line-height:1.25;font-size:clamp(12px,2.6vw,28px);text-shadow:0 1px 3px #000,0 0 2px #000;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  /* ---- Clip library ---- */
+  .clipSidebar h2{font-size:17px;margin:0 0 8px}
+  .clipTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+  .clipTools input,.clipTools select{width:100%;min-width:0}
+  .clipTools .danger,.clipActions .danger,.card .danger{border-color:#a84f4f;color:#ffb4b4}
+  .clipList{overflow-y:auto;max-height:min(52vh,420px);padding-right:2px}
+  .clipList:empty{display:none}
+  .clipSidebar>.clipActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -12px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg-2);border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius)}
+  .clipSidebar>.clipActions button{padding:8px 6px;font-size:12.5px;line-height:1.2;min-height:40px}
+  .clipEmpty{border:1px dashed var(--line);border-radius:8px;padding:12px;background:var(--card-2);color:var(--muted);font-size:13px;line-height:1.5}
+  .clipEmpty strong{display:block;margin-bottom:4px;color:var(--gold-2);font-size:14px}
+  .clipEmpty p{margin:0}
+  .clipEmpty em{color:var(--gold-2);font-style:normal;font-weight:700}
+  .clipCard{border:1px solid var(--line);border-radius:10px;background:var(--card-2);padding:9px;margin:8px 0;cursor:pointer}
+  .clipCard.selected{border:2px solid var(--gold);background:var(--purple)}
+  .clipCard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .clipCard-top{display:flex;gap:8px;align-items:center}
+  .clipCard-top input[type=checkbox]{width:22px;height:22px}
+  .clipThumb{position:relative;width:86px;height:54px;flex:none;background:#111 center/cover no-repeat;border-radius:6px;border:1px solid #444}
+  .clipNumber{position:absolute;left:4px;top:4px;background:#111d;color:#fff;padding:1px 5px;border-radius:4px;font-weight:800;font-size:11px}
+  .clipTitle{width:100%;min-width:0;padding:6px 8px}
+  .clipTimes,.clipMeta{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+  .clipActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .clipActions button{padding:6px 9px;font-size:12px;min-height:34px}
+  .clipActions .reviewClipAction{border-color:#a98724;color:#ffe08a}
+  .clipActions .approveClipAction{border-color:#43875a;color:#9ef0b1}
+  .clipMore{position:relative}
+  .clipMore summary{cursor:pointer;padding:5px 8px;list-style:none}
+  .clipMore summary::-webkit-details-marker{display:none}
+  .clipMore[open]{border:1px solid #555;border-radius:6px;padding:4px}
+  .clipMore button{margin:2px}
   .clipActions label{display:flex;gap:4px;align-items:center;font-size:12px}
-  #appStatus{margin:0;max-height:65px;overflow:auto;flex:none}
-  .clipHelp{font-size:12px;color:#e8dcc0}.clipHelp summary{cursor:pointer;color:#ffd54f}
-  .timelinePanel{margin-top:10px;border-top:1px solid #41414b;padding-top:10px}
-  #rangeInstruction{min-height:21px;color:#d9d9e0;font-weight:600}
-  #timelineWrap{height:58px;position:relative;margin:6px 32px 2px;touch-action:none;user-select:none}
-  #timelineTrack{position:absolute;left:0;right:0;top:25px;height:10px;background:#42424d;border-radius:6px;overflow:hidden}
+  .clipHelp{font-size:12px;color:var(--muted)}
+  .clipHelp summary{cursor:pointer;color:var(--gold-2);padding:4px 0}
+  .approvalBadge{display:inline-block;border:1px solid #746482;border-radius:10px;padding:1px 6px;margin:2px 3px 2px 0;font-weight:700}
+  .approvalBadge.approved{color:#8ce99e;border-color:#4e8a61}
+  .approvalBadge.rejected{color:#ff8787;border-color:#9d4e4e}
+
+  /* ---- Timeline ---- */
+  .timelinePanel{margin-top:12px;border-top:1px solid #41414b;padding-top:10px}
+  #rangeInstruction{min-height:21px;color:#d9d9e0;font-weight:600;font-size:13px}
+  #timelineWrap{height:62px;position:relative;margin:8px 24px 2px;touch-action:none;user-select:none}
+  #timelineTrack{position:absolute;left:0;right:0;top:25px;height:12px;background:#42424d;border-radius:6px;overflow:hidden}
   #outsideBefore,#outsideAfter{position:absolute;top:0;bottom:0;background:#101015aa;pointer-events:none}
-  #outsideBefore{left:0}#outsideAfter{right:0}
-  #rangeHighlight{position:absolute;top:0;bottom:0;background:#ffc10788;border-top:2px solid #ffd54f;border-bottom:2px solid #ffd54f;pointer-events:none}
-  #slider{position:absolute;inset:0;width:100%;height:58px;margin:0;opacity:.01;z-index:4;cursor:pointer}
+  #outsideBefore{left:0}
+  #outsideAfter{right:0}
+  #rangeHighlight{position:absolute;top:0;bottom:0;background:#ffc10788;border-top:2px solid var(--gold-2);border-bottom:2px solid var(--gold-2);pointer-events:none}
+  #slider{position:absolute;inset:0;width:100%;height:62px;margin:0;opacity:.01;z-index:4;cursor:pointer}
   #playhead{position:absolute;top:9px;bottom:6px;width:3px;background:#fff;box-shadow:0 0 0 1px #15151a;z-index:5;pointer-events:none;transform:translateX(-50%)}
-  .rangeMarker{position:absolute;top:9px;height:34px;min-width:54px;z-index:7;transform:translateX(-50%);font-weight:800;padding:4px 7px;border:2px solid #fff;border-radius:5px;cursor:ew-resize;touch-action:none}
-  #startMarker{background:#167a4c;color:#fff}#endMarker{background:#b75c16;color:#fff}
-  .rangeMarker[hidden]{display:none}.rangeMarker.activeMarker{box-shadow:0 0 0 3px #f4e4b6}.rangeMarker:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .rangeReadouts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;padding:5px 0}
-  .rangeReadouts span:nth-child(1){color:#8ce99e}.rangeReadouts span:nth-child(3){color:#ffc078}
-  .timelineControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  #addClip,#saveChanges{background:#ffc107;color:#2a0a68;font-weight:800;border-color:#ffd54f}
+  .rangeMarker{position:absolute;top:8px;height:40px;min-width:52px;z-index:7;transform:translateX(-50%);font-weight:800;font-size:12px;padding:4px 6px;border:2px solid #fff;border-radius:5px;cursor:ew-resize;touch-action:none;min-height:0}
+  #startMarker{background:#167a4c;color:#fff}
+  #endMarker{background:#b75c16;color:#fff}
+  .rangeMarker[hidden]{display:none}
+  .rangeMarker.activeMarker{box-shadow:0 0 0 3px #f4e4b6}
+  .rangeMarker:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .rangeReadouts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;font-size:12.5px;padding:6px 0}
+  .rangeReadouts span:nth-child(1){color:#8ce99e}
+  .rangeReadouts span:nth-child(3){color:#ffc078}
+  .timelineControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  #addClip,#saveChanges{background:var(--gold);color:#2a0a68;font-weight:800;border-color:var(--gold-2)}
   #saveChanges[hidden],#cancelChanges[hidden],#addClip[hidden]{display:none}
-  #clipName{max-width:220px}.savedClipLabel{font-weight:700;color:#e1c16e}
-  #cloudDest{flex:1;min-width:240px;max-width:430px}
-  .statusLine{font-size:12px;color:#ded5eb;min-height:20px}
-  .jumpChip{font-size:12px;padding:2px 8px}
-  .mutedSmall{font-size:12px;color:#ded5eb}
-  .approvalBadge{display:inline-block;border:1px solid #746482;border-radius:10px;padding:1px 6px;margin:2px 3px 2px 0;font-weight:700}.approvalBadge.approved{color:#8ce99e;border-color:#4e8a61}.approvalBadge.rejected{color:#ff8787;border-color:#9d4e4e}.clipActions .danger{border-color:#a84f4f;color:#ffb4b4}
-  dialog{background:#282830;color:#eee;border:1px solid #777;border-radius:10px;padding:20px;max-width:430px}
-  dialog::backdrop{background:#0009}.dialogActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
-  #outCanvas{background:#000;border:1px solid #444;max-height:320px;max-width:100%}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
-  .row label{color:#f3e9d2} input[type=range]{flex:1}
-  #log{white-space:pre-wrap;background:#111;border:1px solid #333;border-radius:6px;padding:8px;max-height:140px;overflow:auto;font-size:13px}
-  .clip{padding:8px;border:1px solid #444;border-radius:6px;margin:6px 0;cursor:pointer} .clip.sel{border-color:#ffc107}
-  progress{width:100%;accent-color:#ffc107} .warn{color:#ffd54f} .ok{color:#8ce99e}
+  #clipName{max-width:220px}
+  .savedClipLabel{font-weight:700;color:#e1c16e;margin-top:6px}
+  .jumpChip{font-size:12px;padding:3px 8px;min-height:30px}
+
+  /* ---- Captions card ---- */
+  .ccCount{font-size:12px;font-weight:800;color:#2a0a68;background:var(--gold);border-radius:10px;padding:1px 7px;vertical-align:2px}
+  .ccList{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:min(46vh,380px);overflow-y:auto}
+  .ccRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--card-2);border:1px solid var(--line-soft);border-radius:8px;padding:6px}
+  .ccRow .ccJump{font-variant-numeric:tabular-nums;font-size:12px;padding:6px 8px;min-height:34px;border-color:var(--line);white-space:nowrap}
+  .ccRow input.ccText{width:100%;min-width:0;padding:6px 8px}
+  .ccRow .ccDel{padding:4px 9px;min-height:34px;border-color:#a84f4f;color:#ffb4b4}
+  .ccEmpty{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:10px}
+  #ccStatus{font-size:12.5px}
+
+  /* ---- Footer log, dialog ---- */
+  #appStatus{margin:0;flex:none;max-height:96px;overflow:hidden}
+  #log{white-space:pre-wrap;background:#111;border:1px solid #333;border-radius:8px;padding:8px;max-height:64px;overflow:auto;font-size:12.5px}
+  dialog{background:#282830;color:#eee;border:1px solid #777;border-radius:10px;padding:20px;width:min(430px,92vw)}
+  dialog::backdrop{background:#0009}
+  .dialogActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+  .clip{padding:8px;border:1px solid #444;border-radius:6px;margin:6px 0;cursor:pointer}
+  .clip.sel{border-color:var(--gold)}
+
+  /* ---- Tablet: two columns, page scrolls ---- */
+  @media(min-width:760px){
+    header{padding:14px 20px}
+    header h1{font-size:22px}
+    .wrap{padding:14px}
+    .clipTools{grid-template-columns:1fr 1fr}
+    .clipList{max-height:min(46vh,520px)}
+  }
+  @media(min-width:900px){
+    .editorShell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start}
+    .clipSidebar{order:0;grid-column:1;grid-row:1 / span 2;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+    .clipList{max-height:none;flex:1;min-height:80px}
+    .previewColumn{order:0;grid-column:2;grid-row:1}
+    .controlColumn{order:0;grid-column:2;grid-row:2}
+    .clipSidebar>.clipActions{position:sticky;bottom:0;z-index:2}
+  }
+
+  /* ---- Laptop / desktop: three columns, each scrolls on its own ---- */
+  @media(min-width:1200px){
+    body{height:100dvh;overflow:hidden}
+    .wrap{overflow:hidden;padding:12px}
+    .editorShell{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(340px,1.7fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+    .clipSidebar{grid-column:1;grid-row:1;position:static;max-height:none;height:100%}
+    .previewColumn{grid-column:2;grid-row:1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+    .controlColumn{grid-column:3;grid-row:1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+    #stage{max-height:none}
+    #outCanvas{max-height:46vh}
+    .ccList{max-height:320px}
+  }
+  @media(min-width:1600px){
+    .editorShell{grid-template-columns:320px minmax(420px,1.9fr) minmax(340px,1fr)}
+    body{font-size:15.5px}
+  }
+
+  /* ---- Touch: comfortable targets, no input zoom on iOS ---- */
+  @media(pointer:coarse){
+    button{min-height:44px}
+    input:not([type=checkbox]):not([type=range]):not([type=hidden]),select{min-height:44px;font-size:16px}
+    .clipActions button{min-height:40px}
+    .rangeMarker{min-width:58px;height:44px;font-size:13px}
+    .ccRow .ccJump,.ccRow .ccDel{min-height:40px}
+    .personChoice{min-width:132px;min-height:62px}
+  }
+  @media(max-width:520px){
+    header h1{font-size:17px}
+    .wrap{padding:8px}
+    .card{padding:10px}
+    .clipTools{grid-template-columns:1fr}
+    .timelineControls>button{flex:1 1 45%}
+    #clipName{max-width:none;width:100%}
+    #timelineWrap{margin:8px 22px 2px}
+    .rangeReadouts{font-size:11.5px}
+    .clipSidebar>.clipActions{grid-template-columns:1fr 1fr}
+  }
 </style>
 </head>
 <body>
@@ -120,8 +268,9 @@
   <p class="warn">If you downloaded only this app file by itself, the videos above will not play — keep the two tutorial video files in the same folder as this file, or watch them on the MercyCut website where they are already included.</p>
   </div>
   <div id="helpText" hidden>
-  <p style="max-width:900px">Simple flow, no prompt, no captions needed: 1. Upload a video. 2. Leave “Clip every person separately” ticked — each person on screen gets their own clip, as many people as your “clips in total” limit allows — or pick one person to follow. 3. Find the best movement clips. 4. Tick the clips you want and press Save Picked Clips.</p>
+  <p style="max-width:900px">Simple flow, no prompt, captions optional: 1. Upload a video. 2. Leave “Clip every person separately” ticked — each person on screen gets their own clip, as many people as your “clips in total” limit allows — or pick one person to follow. 3. Find the best movement clips. 4. Tick the clips you want and press Save Picked Clips.</p>
   <p style="max-width:900px">Your clips are saved automatically in this browser, so a refresh or a closed tab does not lose them — they come back when you reopen this page. The video file itself is not stored, so open the same video again to preview and export. Press Clear clips in the Clip Library to start a fresh session.</p>
+  <p><strong>Captions are optional.</strong> Open a clip and use the Captions (CC) card to generate, type, load or download .srt / .vtt subtitles, and to burn them into the exported video.</p>
   <p><strong>No Python. No install. No upload.</strong> Open this file in Chrome or Edge, pick a video from your computer, and edit it right in this tab. Your video never leaves this device — there is no server here to send it to.</p>
   <p class="warn">Honest limits, please read: browsers cannot play every format (MP4 works best; MKV and some MOV files may not play). Export runs in real time, so a 60-second clip takes about 60 seconds to export, and you must keep this tab in front while it exports. For very long services, cut short clips first. The desktop version is still faster for 2–3 hour files.</p>
   </div>
@@ -157,6 +306,7 @@
           <div id="candidates"></div>
           <div id="trackingOverlay"></div>
           <canvas id="trailCanvas"></canvas>
+          <div id="captionOverlay" aria-hidden="true"></div>
           <div id="cropBox" style="display:none"><span class="tag">CROP — drag me</span></div>
         </div>
         <div class="row">
@@ -201,7 +351,7 @@
     <div class="controlColumn">
 
       <div class="card" id="movementCard">
-        <h3 style="margin-top:0">Find Best Movement Clips — no captions, no transcript, no prompt</h3>
+        <h3 style="margin-top:0">Find Best Movement Clips — no transcript, no prompt needed</h3>
         <p>Movement means how far the person you picked moves — left, right, up, down — between samples. The app watches the whole video, measures movement in every window of the clip length you pick below, and picks the windows with the most movement. Singing, music, and quiet talking do not matter here, because we watch movement, not sound.</p>
         <p><b>Steps:</b> 1. Upload a video above. 2. In “Follow a person” below, click the person to follow (Person 1, 2, 3, or 4). If you do not pick one, it will pick the largest, most central person at the start — check it is the right person. 3. Press “Find Best Movement Clips” here. It will sample the video, find the best clips, and track the person in each one automatically. 4. When tracking hits 100%, the clip is ready to export — no Review click, no Approve click. Just tick the clips you want in My Clips and press “Save Picked Clips”, or press Export on a single clip. If a live Export comes out choppy (about 4 frames a second), press “Export Offline (smooth)” on that clip instead — it renders frame by frame at 30fps, slower to export, but smooth to watch.<br><b>More than one person on screen:</b> leave “Clip every person separately” ticked and the scanner follows each person on its own and cuts one clip per person. Everyone gets one clip before anyone gets a second one, but the total is still capped by “Find up to … clips in total”: if more people are on screen than that number, the people left over get no clip. Raise the limit before you scan if you want everyone covered. A moment only becomes a clip when that person is in the frame for the whole window, their head is inside the exported frame, and they actually move. Untick it if you only want the one person you picked.</p>
         <p><b>Tracking speed &amp; smoothness — click to change:</b> Pick a preset in one tap, or change the three settings below it yourself. Change these before you press Find Best Movement Clips. If clips are already tracked, change them then press “Retry Tracking for Clip” to re-track with the new settings.</p>
@@ -213,6 +363,8 @@
         <p style="font-size:0.9em">Fastest = fewest checks, quickest, crop may jump a bit. Fast &amp; Smooth = the balanced default. Most Accurate = checks every 0.5 seconds at full size, slowest, most precise. Smoothest = very smooth crop, but may lag a little if the person walks fast. Export itself is still real-time in a browser — a 2-minute clip takes about 2 minutes to save — that part cannot be sped up here without a different export tool.</p>
         <div class="row"><label><input type="checkbox" id="movementAllPeople" checked> <span id="movementAllPeopleText">Clip every person separately — one video per person, up to the total clips set below</span></label></div>
         <div class="row"><label>Find up to <input id="movementCount" type="number" min="1" max="20" value="5" style="width:64px"> clips in total</label><label>Clip length <select id="movementClipLength"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="300">5 minutes</option></select></label><label>Check movement every <select id="movementSample"><option value="2">2 seconds (most accurate, slower)</option><option value="5" selected>5 seconds (balanced)</option><option value="10">10 seconds (fastest, rougher)</option></select></label><label>Skip first <input id="movementSkipMinutes" type="number" min="0" max="600" value="0" style="width:64px"> minutes</label></div>
+        <div class="row"><label>Best moment means <select id="movementMomentFocus"><option value="balanced" selected>Balanced — most total movement</option><option value="sustained">Sustained action — steady, no long stills</option><option value="big">Big gestures — peaks and wide moves</option></select></label></div>
+        <p style="font-size:0.9em"><b>How the best moments are picked:</b> the video is checked in overlapping windows — each one starts a quarter of a clip length after the one before — so a burst that straddles two windows is not cut in half. A window is scored on how far the person actually moved, how much of the window they kept moving, and how steady that movement was. One huge jump (the tracker landing on someone else) is capped, so a swap can never win a window. Two moments for the same person never overlap by more than 30%, so one busy stretch cannot fill the whole list, and every person gets their best moment before anyone gets a second.</p>
         <div class="row"><button id="movementFind">Find Best Movement Clips</button><button id="movementStop" disabled>Stop Movement Search</button></div>
         <p style="font-size:0.9em"><b>Scanner skips empty places:</b> a window only becomes a clip if a person is found in at least 80% of its samples. Places with no one in the video are skipped completely — they never become clips.</p>
         <div class="row"><button id="testOfflineExporter">Test offline exporter (loads it, no clip needed)</button></div>
@@ -285,6 +437,29 @@
         <div id="cloudWhere" class="statusLine">Optional: paste a shared Google Drive, Dropbox, OneDrive or WeTransfer link. Finished clips are saved on this device as usual, and MercyCut opens that link in a new tab so you can drop each file straight in. A web page cannot sign in to Drive by itself, so MercyCut never uploads your video — the last drop is yours.</div>
         <div id="exportInfo">Exported files download to your Downloads folder. The browser chooses MP4 or WebM when supported; audio capture depends on the browser. Live export runs in real time, and this tab must stay in front — if you switch tabs, live export now pauses and resumes when you return. For switching tabs freely, use Export Offline (smooth), which is safe to switch tabs.</div>
         <div id="downloadArea"></div>
+      </div>
+      <div class="card" id="captionsCard">
+        <h3 style="margin-top:0">Captions (CC) — for the clip you have open <span id="ccCount" class="ccCount" hidden></span></h3>
+        <p>Closed captions for one clip at a time. Let the app listen to the clip and write them, or type them yourself. Nothing is uploaded: the clip's own audio is read in this tab, and the caption model downloads once on first use.</p>
+        <div class="row"><button id="ccGenerate">Generate captions from this clip's audio</button><button id="ccStop" disabled>Stop</button></div>
+        <progress id="ccProgress" value="0" max="100"></progress>
+        <div id="ccStatus" class="statusLine" aria-live="polite">Open a clip, then generate captions. The clip plays silently in this tab while the app listens — about as long as the clip itself.</div>
+        <div class="row"><input id="ccNewText" type="text" placeholder="Type a caption line…" aria-label="New caption text" style="flex:1;min-width:150px"><button id="ccAddLine">+ Line at playhead</button></div>
+        <div class="row">
+          <label>Line length <input id="ccMaxChars" type="number" min="16" max="90" value="42" style="width:70px"> characters</label>
+          <label>Caption size <input id="ccSize" type="range" min="60" max="160" step="5" value="100" style="width:110px"> <span id="ccSizeValue">100%</span></label>
+          <label><input type="checkbox" id="ccBurn" checked> Burn captions into exported video</label>
+        </div>
+        <div id="ccList" class="ccList" aria-live="polite"></div>
+        <div class="row">
+          <button id="ccDownloadSrt">Download .srt</button>
+          <button id="ccDownloadVtt">Download .vtt</button>
+          <label>Load captions <input type="file" id="ccFile" accept=".srt,.vtt,text/plain"></label>
+          <button id="ccClear" class="danger">Clear captions</button>
+        </div>
+        <details class="clipHelp"><summary>How captions work</summary>
+          <p>Generation listens to this clip only, plays it silently in this tab (about as long as the clip), then writes timed lines. First use downloads the Whisper caption model (about 40 MB) and needs internet once. Quiet singing, music, or several people talking at once may come out wrong — always read the lines before you post. Fix any line by typing in it, add a line at the playhead, or load an .srt / .vtt you already have. “Burn captions into exported video” writes the text into the picture in Export and Export Offline; with it unticked the clip is saved clean and the .srt travels beside it.</p>
+        </details>
       </div>
     </div>
   </div>
@@ -472,6 +647,7 @@ function currentCrop(){
 // --- Preview ---
 function drawPreview(){
   renderCandidates();
+  updateCaptionOverlay();
   if(!video.videoWidth || video.readyState < 2) return;
   const crop = currentCrop(); if(!crop) return;
   // Position gold box over displayed video (object-fit: contain)
@@ -498,6 +674,7 @@ function drawPreview(){
     octx.drawImage(video, crop.x, crop.y, crop.w, crop.h, 0, 0, dispW, dispH);
   }
   $('cropInfo').textContent = 'Crop ' + crop.w + '×' + crop.h + ' at (' + crop.x + ', ' + crop.y + ') → ' + os.w + '×' + os.h + (crop.fill ? ' — blurred fill (target wider than source)' : '');
+  drawCaptionOverCanvas(octx, outCanvas.width, outCanvas.height, curClip(), video.currentTime);
 }
 function seekTo(t){
   return new Promise(res => {
@@ -786,7 +963,7 @@ function renderClips(){
     title.addEventListener('click',e=>e.stopPropagation());title.addEventListener('change',()=>{if(activeExportIds.size){title.value=c.name;return;}const next=title.value.trim()||'Untitled clip';if(next!==c.name){if(i===sel){$('clipName').value=next;updateRangeUI();return;}c.name=next;markClipEdited(c);}renderClips();});top.appendChild(title);card.appendChild(top);
     const duration=Math.max(0,c.end-c.start);
     const times=document.createElement('div');times.className='clipTimes';times.textContent=fmtFull(c.start)+' to '+fmtFull(c.end)+' · '+duration.toFixed(1)+' seconds';card.appendChild(times);
-    const meta=document.createElement('div');meta.className='clipMeta';meta.textContent=(c.personLabel?c.personLabel+' · ':'')+approvalLabel(c)+' · Tracking: '+clipTrackingLabel(c)+' · Export: '+clipExportLabel(c)+(c.exportError?' · '+c.exportError:'');card.appendChild(meta);
+    const meta=document.createElement('div');meta.className='clipMeta';meta.textContent=(c.personLabel?c.personLabel+' · ':'')+approvalLabel(c)+' · Tracking: '+clipTrackingLabel(c)+' · Export: '+clipExportLabel(c)+(c.captions&&c.captions.length?' · CC '+c.captions.length:'')+(c.exportError?' · '+c.exportError:'');card.appendChild(meta);
     const actions=document.createElement('div');actions.className='clipActions';
     const action=(label,fn,titleText,parent=actions)=>{const b=document.createElement('button');b.textContent=label;if(titleText)b.title=titleText;b.addEventListener('click',e=>{e.stopPropagation();fn();});parent.appendChild(b);return b;};
     const exportButton=action('Export',async()=>{if(activeExportIds.size||!await resolveUnsavedEdits())return;loadClipToUI(c);renderClips();await exportClip(c);},!isApprovedClip(c)?'Approve this clip before exporting':!trackingExportReady(c)?'Tracking must finish or be corrected with keyframes':'Export this approved clip');
@@ -817,6 +994,7 @@ function renderClips(){
   }
   refreshPickState();
   renderKeys();
+  renderCaptions();
   scheduleDraftSave();
 }
 function loadClipToUI(c,seek=true){
@@ -829,6 +1007,7 @@ function loadClipToUI(c,seek=true){
   $('trackStatus').textContent=clipTrackingLabel(c);
   renderLostJumps(c);
   updateRangeUI();
+  renderCaptions(true);
   if(c.sourceName&&sourceName&&c.sourceName!==sourceName){log('This clip belongs to "'+c.sourceName+'". Load that source video to preview it.');return;}
   if(seek)seekTo(c.start);
 }
@@ -852,7 +1031,7 @@ function createClipFromRange(){
   if(!video.videoWidth||!rangeIsValid()){alert('Set START and END to choose a valid clip before adding it.');return false;}
   const c={id:newClipId(),number:Math.max(0,...clips.map(x=>x.number||0))+1,name:$('clipName').value.trim()||('Clip '+(clips.length+1)),
     sourceName:sourceName,start:editRange.start,end:editRange.end,outW:parseInt($('outW').value)||1080,outH:parseInt($('outH').value)||1920,
-    keys:[],track:[],reviewed:false,approvalState:'needs-review',approvedAt:null,creationMethod:'manual',exportStatus:'not-exported',exportOutdated:false,batchSelected:false,favorite:false,sourceIdentity,trackingStatus:'queued',trackingProgress:0,trackingValidated:false,trackingTargetId:trackingTargetId||''};
+    keys:[],track:[],captions:[],reviewed:false,approvalState:'needs-review',approvedAt:null,creationMethod:'manual',exportStatus:'not-exported',exportOutdated:false,batchSelected:false,favorite:false,sourceIdentity,trackingStatus:'queued',trackingProgress:0,trackingValidated:false,trackingTargetId:trackingTargetId||''};
   clips.push(c);projectDirty=true;sel=clips.length-1;savedRange={start:c.start,end:c.end};$('clipName').value=c.name;
   updateRangeUI();renderClips();queueClipTracking(c);log('Added '+c.name+' to My Clips; automatic tracking '+(selectedAnchor?'queued.':'waiting for a person to be selected.'));return true;
 }
@@ -1510,10 +1689,19 @@ async function exportClipOffline(c){
     let code=await ffmpeg.exec(['-ss', String(c.start), '-t', String(dur), '-i', 'input.mp4', '-c', 'copy', 'segment.mp4']); if(typeof code==='number' && code!==0) throw new Error('Trim step failed (FFmpeg code '+code+').');
     const audioDelayMs=getAudioDelayMs(); const audioFilter=buildOfflineAudioFilter(audioDelayMs, dur);
     if(audioDelayMs) log('Offline export: voice timing fix '+audioDelayLabelText(audioDelayMs)+' will be applied to the audio.');
-    const renderArgs=['-i', 'segment.mp4', '-vf', filter, '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p'];
+    const captionFilter=await writeOfflineCaptions(ffmpeg,c);
+    const renderArgs=['-y', '-i', 'segment.mp4', '-vf', captionFilter?filter+','+captionFilter:filter, '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p'];
     if(audioFilter) renderArgs.push('-af', audioFilter);
     renderArgs.push('-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', 'output.mp4');
-    code=await ffmpeg.exec(renderArgs); if(typeof code==='number' && code!==0) throw new Error('Render step failed (FFmpeg code '+code+').');
+    code=await ffmpeg.exec(renderArgs);
+    if(captionFilter && typeof code==='number' && code!==0){
+      // The bundled FFmpeg build may not carry libass. A clean clip beats no clip.
+      log('Burning captions in was not supported by this FFmpeg build, so the clip is being rendered without them — the .srt download still has every line.');
+      try{ await ffmpeg.deleteFile('output.mp4'); }catch(e){}
+      renderArgs[4]=filter;
+      code=await ffmpeg.exec(renderArgs);
+    }
+    if(typeof code==='number' && code!==0) throw new Error('Render step failed (FFmpeg code '+code+').');
     const data=await ffmpeg.readFile('output.mp4');
     if(!data || !data.byteLength) throw new Error('Offline export produced an empty output file.');
     const blob=new Blob([data.buffer.slice(data.byteOffset, data.byteOffset+data.byteLength)], {type:'video/mp4'});
@@ -1620,6 +1808,7 @@ async function exportClipMedia(c){
     } else {
       ctx.drawImage(video, crop.x, crop.y, crop.w, crop.h, 0, 0, ow, oh);
     }
+    if(ccBurnOn())drawCaptionOverCanvas(ctx, ow, oh, c, video.currentTime);
     if(useManualFrames && vTrack && typeof vTrack.requestFrame === 'function'){ try{ vTrack.requestFrame(); }catch(e){} }
     $('progress').value = Math.round((video.currentTime-c.start)/Math.max(0.1,(c.end-c.start))*100);
     await waitForNextFrame();
@@ -1657,6 +1846,594 @@ async function saveExportFile(blob,filename){
   cloudUploadLink(filename);maybeOpenCloudDestination(filename);
   return {filename,folder:null};
 }
+// ---- Closed captions (CC) ----
+// Captions belong to one clip. They live on the clip object, so they are saved in
+// the project JSON and the browser draft, drawn over the preview, and (when the
+// burn tick-box is on) written into both exports.
+// Generation reads the clip's own audio with WebAudio, records it silently with
+// MediaRecorder and transcribes it with Whisper running in this tab. Nothing is
+// uploaded; the model downloads once on first use.
+// Verified 2026-11-30: this exact bundle answers 200 (about 490 KB of JavaScript), and
+// the model repo carries onnx/encoder_model_quantized.onnx (about 10 MB) and
+// onnx/decoder_model_merged_quantized.onnx (about 31 MB) plus its tokenizer and
+// configs — that is the "about 40 MB" the card mentions. The version is pinned so a
+// future major release cannot change behaviour for someone who bookmarked this page.
+const CC_MODULE='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm';
+const CC_MODEL='onnx-community/whisper-tiny.en';
+const CC_SAMPLE_RATE=16000;
+let ccCapturing=false,ccStopRequested=false,ccPipeline=null,ccPipelinePromise=null;
+let ccAudioCtx=null,ccMediaSource=null,ccCaptureDest=null,ccCaptureGain=null;
+let ccVideo=null,ccVideoUrl='',ccRenderedSig='';
+function ccSleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function ccStatus(msg){const el=$('ccStatus');if(el)el.textContent=msg;}
+function ccSizePct(){const el=$('ccSize');const v=el?Number(el.value):100;return Math.max(40,Math.min(200,Number.isFinite(v)?v:100));}
+function ccBurnOn(){const el=$('ccBurn');return !!(el&&el.checked);}
+function ccMaxChars(){const el=$('ccMaxChars');const v=el?Number(el.value):42;return Math.max(16,Math.min(90,Number.isFinite(v)?v:42));}
+function captionLines(c){
+  if(!c)return [];
+  if(!Array.isArray(c.captions))c.captions=[];
+  return c.captions;
+}
+function normalizeCaptions(list){
+  // A malformed time must never become a cue at 0:00, so non-numbers are dropped
+  // here rather than silently turned into zero.
+  return (Array.isArray(list)?list:[]).map(item=>{
+    const start=Number(item&&item.start),end=Number(item&&item.end);
+    return {
+      start:Number.isFinite(start)?Math.max(0,start):NaN,
+      end:Number.isFinite(end)?Math.max(0,end):NaN,
+      text:String((item&&item.text)||'').replace(/\s+/g,' ').trim()
+    };
+  }).filter(item=>Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.text&&item.end>item.start+0.05).sort((a,b)=>a.start-b.start);
+}
+function ccActiveLines(clip,t){
+  const lines=captionLines(clip);
+  if(!lines.length||!clip)return [];
+  if(t<clip.start-0.05||t>clip.end+0.05)return [];
+  return lines.filter(line=>t>=line.start-0.02&&t<=line.end+0.02);
+}
+function captionsWithinClip(c){
+  return captionLines(c).filter(line=>line.end>c.start+0.01&&line.start<c.end-0.01);
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  const radius=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+radius,y);
+  ctx.lineTo(x+w-radius,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+radius);
+  ctx.lineTo(x+w,y+h-radius);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-radius,y+h);
+  ctx.lineTo(x+radius,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-radius);
+  ctx.lineTo(x,y+radius);
+  ctx.quadraticCurveTo(x,y,x+radius,y);
+  ctx.closePath();
+}
+function wrapCaptionText(ctx,text,maxWidth){
+  const words=String(text||'').split(/\s+/).filter(Boolean),lines=[];
+  let line='';
+  for(const word of words){
+    const test=line?line+' '+word:word;
+    if(line&&ctx.measureText(test).width>maxWidth){lines.push(line);line=word;}
+    else line=test;
+  }
+  if(line)lines.push(line);
+  return lines.slice(0,4);
+}
+// Drawn over the vertical preview and into the exported frames. Same function in
+// both places, so what you see in the preview is what lands in the file.
+function drawCaptionOverCanvas(ctx,w,h,clip,t){
+  if(!ctx||!w||!h||!clip)return;
+  const lines=ccActiveLines(clip,t);
+  if(!lines.length)return;
+  const fs=Math.max(9,Math.round(h*(0.045*ccSizePct()/100)));
+  const maxW=w*0.9,pad=fs*0.42,lineH=fs*1.28;
+  ctx.save();
+  ctx.font='800 '+fs+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.miterLimit=2;
+  const texts=[];
+  for(const line of lines)texts.push(...wrapCaptionText(ctx,line.text,maxW-pad*2));
+  const shown=texts.slice(0,3);
+  let bottom=h-h*0.05;
+  for(let i=shown.length-1;i>=0;i--){
+    const text=shown[i],boxW=Math.min(maxW,ctx.measureText(text).width)+pad*2;
+    const x=(w-boxW)/2,y=bottom-lineH;
+    ctx.fillStyle='rgba(8,4,20,.68)';
+    roundRectPath(ctx,x,y,boxW,lineH,fs*0.28);
+    ctx.fill();
+    ctx.lineWidth=Math.max(2,fs*0.14);
+    ctx.strokeStyle='rgba(0,0,0,.92)';
+    ctx.strokeText(text,w/2,y+lineH*0.74);
+    ctx.fillStyle='#fff';
+    ctx.fillText(text,w/2,y+lineH*0.74);
+    bottom=y-fs*0.18;
+  }
+  ctx.restore();
+}
+function updateCaptionOverlay(){
+  const el=$('captionOverlay');
+  if(!el)return;
+  const clip=curClip();
+  const lines=clip?ccActiveLines(clip,video.currentTime):[];
+  if(!lines.length){
+    if(el.classList.contains('on')){el.classList.remove('on');el.textContent='';}
+    return;
+  }
+  const text=lines.map(line=>line.text).join('\n');
+  if(el.textContent!==text)el.textContent=text;
+  if(!el.classList.contains('on'))el.classList.add('on');
+}
+function ccClock(t,comma){
+  const ms=Math.round(Math.max(0,t)*1000);
+  const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000),rest=ms%1000;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+(comma?',':'.')+String(rest).padStart(3,'0');
+}
+function captionsToSrt(c){
+  const list=captionsWithinClip(c);
+  return list.map((line,i)=>{
+    const from=ccClock(Math.max(0,line.start-c.start),true);
+    const to=ccClock(Math.max(0,Math.min(line.end,c.end)-c.start),true);
+    return (i+1)+'\n'+from+' --> '+to+'\n'+line.text+'\n';
+  }).join('\n');
+}
+function captionsToVtt(c){
+  const list=captionsWithinClip(c);
+  return 'WEBVTT\n\n'+list.map(line=>{
+    const from=ccClock(Math.max(0,line.start-c.start),false);
+    const to=ccClock(Math.max(0,Math.min(line.end,c.end)-c.start),false);
+    return from+' --> '+to+'\n'+line.text+'\n';
+  }).join('\n');
+}
+function parseCaptionFile(text){
+  const blocks=String(text||'').replace(/\r/g,'').split(/\n{2,}/),out=[];
+  for(const block of blocks){
+    const lines=block.split('\n').filter(line=>line.trim()!=='');
+    if(!lines.length)continue;
+    let index=0;
+    if(/^\d+$/.test(lines[0].trim()))index=1;
+    const stamp=(lines[index]||'').match(/(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})/);
+    if(!stamp)continue;
+    const toSeconds=(h,m,s,ms)=>(+h)*3600+(+m)*60+(+s)+(+String(ms).padEnd(3,'0'))/1000;
+    const start=toSeconds(stamp[1],stamp[2],stamp[3],stamp[4]);
+    const end=toSeconds(stamp[5],stamp[6],stamp[7],stamp[8]);
+    const body=lines.slice(index+1).join(' ').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+    if(body)out.push({start,end,text:body});
+  }
+  return out;
+}
+function ccSplitChunk(text,start,end,maxChars){
+  const clean=String(text||'').replace(/\s+/g,' ').trim();
+  if(!clean)return [];
+  const parts=[];
+  let current='';
+  const flush=()=>{if(current.trim())parts.push(current.trim());current='';};
+  for(const sentence of clean.split(/(?<=[.!?])\s+/)){
+    if(sentence.length<=maxChars){flush();current=sentence;continue;}
+    flush();
+    let line='';
+    for(const word of sentence.split(' ')){
+      const test=line?line+' '+word:word;
+      if(test.length>maxChars){flush();line=word;}
+      else line=test;
+      if(line.length>maxChars*0.8&&/[,;:]$/.test(line)){flush();line='';}
+    }
+    current=line;
+  }
+  flush();
+  const total=parts.reduce((sum,part)=>sum+part.length,0)||1;
+  const span=Math.max(0.4,end-start);
+  let at=start;
+  const out=[];
+  for(const part of parts){
+    const share=part.length/total;
+    const stop=Math.min(end,at+Math.max(0.6,span*share));
+    out.push({start:+at.toFixed(2),end:+Math.max(at+0.3,stop).toFixed(2),text:part});
+    at=stop;
+  }
+  return out;
+}
+function renderCaptions(force){
+  const list=$('ccList');
+  if(!list)return;
+  const clip=curClip(),lines=clip?captionLines(clip):[];
+  const count=$('ccCount');
+  if(count){
+    count.textContent=lines.length?String(lines.length):'';
+    count.hidden=!lines.length;
+  }
+  const signature=(clip?clip.id:'none')+'|'+lines.length+'|'+lines.map(line=>line.start.toFixed(1)+line.text).join('\u0001');
+  if(!force&&signature===ccRenderedSig)return;
+  ccRenderedSig=signature;
+  list.innerHTML='';
+  if(!clip){
+    list.innerHTML='<div class="ccEmpty">Open or add a clip first — captions belong to one clip.</div>';
+    return;
+  }
+  if(!lines.length){
+    list.innerHTML='<div class="ccEmpty">No captions for this clip yet. Press <em>Generate captions</em>, or add a line at the playhead and type it.</div>';
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  lines.forEach(line=>{
+    const row=document.createElement('div');
+    row.className='ccRow';
+    const jump=document.createElement('button');
+    jump.type='button';jump.className='ccJump';
+    jump.textContent=fmtFull(Math.max(clip.start,line.start))+' · '+Math.max(0.1,line.end-line.start).toFixed(1)+'s';
+    jump.title='Move the playhead to this caption';
+    jump.addEventListener('click',async()=>{
+      if(!video.videoWidth)return;
+      previewingClip=false;video.pause();
+      await seekTo(Math.max(clip.start,Math.min(clip.end,line.start)));
+      updateRangeUI();drawPreview();
+    });
+    const input=document.createElement('input');
+    input.type='text';input.className='ccText';input.value=line.text;
+    input.setAttribute('aria-label','Caption text at '+fmtFull(line.start));
+    input.addEventListener('change',()=>{
+      const text=input.value.replace(/\s+/g,' ').trim();
+      if(!text){clip.captions=captionLines(clip).filter(item=>item!==line);}
+      else line.text=text;
+      projectDirty=true;ccRenderedSig='';
+      renderCaptions(true);drawPreview();scheduleDraftSave();
+    });
+    const remove=document.createElement('button');
+    remove.type='button';remove.className='ccDel';remove.textContent='✕';remove.title='Delete this caption line';
+    remove.addEventListener('click',()=>{
+      clip.captions=captionLines(clip).filter(item=>item!==line);
+      projectDirty=true;ccRenderedSig='';
+      renderCaptions(true);drawPreview();scheduleDraftSave();
+    });
+    row.append(jump,input,remove);
+    fragment.appendChild(row);
+  });
+  list.appendChild(fragment);
+}
+function ccAddLineAtPlayhead(text){
+  const clip=curClip();
+  if(!clip){alert('Open or add a clip first — captions belong to one clip.');return;}
+  if(!video.videoWidth){alert('Load the source video first, then add a caption at the playhead.');return;}
+  const at=Math.max(clip.start,Math.min(clip.end-0.3,video.currentTime));
+  const until=Math.min(clip.end,at+Math.min(4,Math.max(1.2,clip.end-at)));
+  const body=String(text||($('ccNewText')?$('ccNewText').value:'')||'').replace(/\s+/g,' ').trim()||'New caption';
+  clip.captions=captionLines(clip);
+  clip.captions.push({start:+at.toFixed(2),end:+Math.max(at+0.3,until).toFixed(2),text:body});
+  clip.captions=normalizeCaptions(clip.captions);
+  if($('ccNewText'))$('ccNewText').value='';
+  projectDirty=true;ccRenderedSig='';
+  renderCaptions(true);drawPreview();scheduleDraftSave();
+  log('Caption added at '+fmtFull(at)+'.');
+}
+async function ccDownload(kind){
+  const clip=curClip();
+  if(!clip||!captionsWithinClip(clip).length){alert('There are no captions to save for this clip yet.');return;}
+  const text=kind==='vtt'?captionsToVtt(clip):captionsToSrt(clip);
+  const base=clip.name.replace(/[^\w\- ]+/g,'').trim()||'Captions';
+  await saveExportFile(new Blob([text],{type:kind==='vtt'?'text/vtt':'application/x-subrip'}),base+'.'+kind);
+}
+// --- Audio capture ---
+// Three ways to hear the clip, tried in order. The first is silent; the others
+// exist because some browsers refuse WebAudio on a local file, offer no
+// MediaRecorder for a WebAudio stream, or cannot decode the recorded container.
+// Captions still work when any one of them does, and the status line always says
+// which one is running.
+function ccAudioMime(){
+  return ['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(candidate=>{
+    try{return MediaRecorder.isTypeSupported(candidate);}catch(err){return false;}
+  })||'';
+}
+function ccEnsureDecodeContext(){
+  if(!ccAudioCtx)ccAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  return ccAudioCtx;
+}
+function ccEnsureAudioGraph(element){
+  const ctx=ccEnsureDecodeContext();
+  if(!ccMediaSource)ccMediaSource=ctx.createMediaElementSource(element);
+  if(!ccCaptureGain)ccCaptureGain=ctx.createGain();
+  if(!ccCaptureDest)ccCaptureDest=ctx.createMediaStreamDestination();
+  try{ccMediaSource.connect(ccCaptureGain);}catch(err){}
+  try{ccCaptureGain.connect(ccCaptureDest);}catch(err){}
+  // Deliberately not connected to ctx.destination: the capture is silent.
+  return {ctx,dest:ccCaptureDest};
+}
+async function ccEnsureVideo(){
+  if(!sourceFile)throw new Error('open the original video file again first');
+  if(!ccVideo){
+    ccVideo=document.createElement('video');
+    ccVideo.playsInline=true;ccVideo.muted=false;ccVideo.preload='auto';
+    ccVideo.dataset.srcFor='';
+  }
+  if(ccVideo.dataset.srcFor!==sourceIdentity){
+    try{ccVideo.pause();}catch(err){}
+    if(ccVideoUrl)URL.revokeObjectURL(ccVideoUrl);
+    ccVideoUrl=URL.createObjectURL(sourceFile);
+    ccVideo.src=ccVideoUrl;
+    ccVideo.dataset.srcFor=sourceIdentity;
+    ccVideo.load();
+  }
+  if(ccVideo.readyState>=1&&ccVideo.videoWidth)return ccVideo;
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('the video would not load for captions')),20000);
+    ccVideo.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve();},{once:true});
+    ccVideo.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('this file cannot be decoded for captions'));},{once:true});
+  });
+  return ccVideo;
+}
+function ccSeekElement(element,time){
+  const target=Math.max(0,time||0);
+  if(Math.abs((element.currentTime||0)-target)<0.01)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('the video would not seek for captions')),15000);
+    const done=()=>{clearTimeout(timer);element.removeEventListener('seeked',done);resolve();};
+    element.addEventListener('seeked',done,{once:true});
+    try{element.currentTime=target;}
+    catch(err){clearTimeout(timer);element.removeEventListener('seeked',done);reject(err);}
+  });
+}
+// Plays just this clip and records the given audio stream for its duration.
+async function ccRecordSegment(element,clip,stream,note){
+  if(typeof MediaRecorder!=='function')throw new Error('this browser has no MediaRecorder');
+  const mime=ccAudioMime();
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:undefined);
+  const chunks=[];
+  recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
+  const stopped=new Promise(resolve=>{recorder.onstop=resolve;});
+  element.playbackRate=1;element.volume=1;
+  try{await element.play();}
+  catch(err){throw new Error('the browser blocked clip playback, so its audio could not be listened to');}
+  recorder.start(500);
+  const span=Math.max(0.5,clip.end-clip.start),startedAt=Date.now();
+  while(!ccStopRequested&&!element.ended&&element.currentTime<clip.end-0.03&&(Date.now()-startedAt)/1000<span+8){
+    const progress=$('ccProgress');
+    if(progress)progress.value=Math.min(100,Math.round((element.currentTime-clip.start)/span*100));
+    ccStatus('Listening to the clip… '+Math.max(0,Math.round(element.currentTime-clip.start))+'s of '+Math.round(span)+'s ('+note+').');
+    await ccSleep(200);
+  }
+  try{recorder.stop();}catch(err){}
+  await stopped;
+  try{element.pause();}catch(err){}
+  if(ccStopRequested)return null;
+  const blob=new Blob(chunks,{type:mime||'audio/webm'});
+  if(!blob.size)throw new Error('no audio was captured from this clip');
+  return blob;
+}
+async function ccResampleMono(buffer){
+  const frames=Math.max(1,Math.ceil(buffer.duration*CC_SAMPLE_RATE));
+  const offline=new OfflineAudioContext(1,frames,CC_SAMPLE_RATE);
+  const source=offline.createBufferSource();
+  source.buffer=buffer;
+  const mono=offline.createGain();
+  mono.channelCount=1;mono.channelCountMode='explicit';mono.channelInterpretation='speakers';
+  source.connect(mono);mono.connect(offline.destination);
+  source.start(0);
+  const rendered=await offline.startRendering();
+  return rendered.getChannelData(0);
+}
+async function ccDecodeBlob(blob){
+  const ctx=ccEnsureDecodeContext();
+  let buffer=null;
+  try{buffer=await ctx.decodeAudioData(await blob.arrayBuffer());}
+  catch(err){
+    // Some builds only decode through an OfflineAudioContext.
+    try{buffer=await new OfflineAudioContext(1,1,CC_SAMPLE_RATE).decodeAudioData(await blob.arrayBuffer());}
+    catch(second){throw new Error('this browser could not decode the recorded clip audio');}
+  }
+  return ccResampleMono(buffer);
+}
+// Route 1 (silent): the element's audio goes into a WebAudio graph that is never
+// connected to the speakers, and is recorded from that graph.
+async function ccCaptureViaWebAudio(clip){
+  const element=await ccEnsureVideo();
+  const {ctx,dest}=ccEnsureAudioGraph(element);
+  if(ctx.state==='suspended')await ctx.resume();
+  await ccSeekElement(element,clip.start);
+  const blob=await ccRecordSegment(element,clip,dest.stream,'it plays silently');
+  return blob?ccDecodeBlob(blob):null;
+}
+// Route 2 (fallback): record the element's own captureStream() audio track. This
+// one is audible, but it works where the WebAudio graph is blocked or silent.
+async function ccCaptureViaStream(clip){
+  const probe=document.createElement('video');
+  if(typeof probe.captureStream!=='function')throw new Error('this browser cannot capture a video stream');
+  const element=document.createElement('video');
+  element.playsInline=true;element.preload='auto';
+  const url=URL.createObjectURL(sourceFile);
+  element.src=url;
+  try{
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('the video would not load for captions')),20000);
+      element.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve();},{once:true});
+      element.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('this file cannot be decoded for captions'));},{once:true});
+    });
+    const stream=element.captureStream();
+    const tracks=stream?stream.getAudioTracks():[];
+    if(!tracks.length)throw new Error('the browser offered no audio track for this video');
+    await ccSeekElement(element,clip.start);
+    const blob=await ccRecordSegment(element,clip,new MediaStream(tracks),'the clip plays aloud this time');
+    return blob?ccDecodeBlob(blob):null;
+  }finally{
+    try{element.pause();}catch(err){}
+    try{element.removeAttribute('src');element.load();}catch(err){}
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+}
+// Route 3 (last resort): decode the file's audio directly and cut the clip out of
+// it. No recording and no playback, but it only suits files small enough to hold
+// in memory as uncompressed audio.
+async function ccCaptureByDecodingFile(clip){
+  if(!sourceFile)throw new Error('the original video file is not loaded');
+  if(sourceFile.size>220*1024*1024)throw new Error('this file is too large to decode directly ('+formatBytes(sourceFile.size)+')');
+  const ctx=ccEnsureDecodeContext();
+  let buffer=null;
+  try{buffer=await ctx.decodeAudioData(await sourceFile.arrayBuffer());}
+  catch(err){throw new Error('this browser cannot decode the audio inside this file');}
+  const from=Math.max(0,Math.min(buffer.duration,clip.start));
+  const to=Math.min(buffer.duration,clip.end);
+  if(!(to-from>0.2))throw new Error('the clip is outside the audio this file contains');
+  const frames=Math.max(1,Math.ceil((to-from)*CC_SAMPLE_RATE));
+  const offline=new OfflineAudioContext(1,frames,CC_SAMPLE_RATE);
+  const source=offline.createBufferSource();
+  source.buffer=buffer;
+  const mono=offline.createGain();
+  mono.channelCount=1;mono.channelCountMode='explicit';mono.channelInterpretation='speakers';
+  source.connect(mono);mono.connect(offline.destination);
+  source.start(0,from,to-from);
+  const rendered=await offline.startRendering();
+  return rendered.getChannelData(0);
+}
+// Tries each route in turn and reports which one worked. Every failure is kept so
+// the message says what actually went wrong instead of a generic "it failed".
+async function ccCaptureClipAudio(clip){
+  const routes=[
+    {label:'listening silently',run:()=>ccCaptureViaWebAudio(clip)},
+    {label:'listening with sound',run:()=>ccCaptureViaStream(clip)},
+    {label:'reading the file audio',run:()=>ccCaptureByDecodingFile(clip)}
+  ];
+  const problems=[];
+  for(let i=0;i<routes.length;i++){
+    if(ccStopRequested)return null;
+    const route=routes[i];
+    try{
+      if(i>0)ccStatus('Trying another way to read the clip audio ('+route.label+')…');
+      const audio=await route.run();
+      if(audio&&audio.length>=1600){
+        if(i>0)log('Caption audio came through the fallback route: '+route.label+'.');
+        return {audio,method:route.label};
+      }
+      problems.push(route.label+': no audio came back');
+    }catch(err){
+      problems.push(route.label+': '+((err&&err.message)||err));
+    }
+  }
+  throw new Error(problems.join('; '));
+}
+async function ccTranscriber(){
+  if(ccPipeline)return ccPipeline;
+  if(!ccPipelinePromise)ccPipelinePromise=(async()=>{
+    const mod=await import(CC_MODULE);
+    if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true;}
+    const pipe=await mod.pipeline('automatic-speech-recognition',CC_MODEL,{dtype:'q8',device:'wasm'});
+    ccPipeline=pipe;
+    return pipe;
+  })().catch(err=>{
+    ccPipelinePromise=null;
+    throw new Error('the caption model ('+CC_MODEL+') could not be downloaded ('+((err&&err.message)||err)+') — it needs huggingface.co and cdn.jsdelivr.net, so check the internet connection and try again');
+  });
+  return ccPipelinePromise;
+}
+async function ccGenerate(){
+  const clip=curClip();
+  if(ccCapturing)return;
+  if(!clip){alert('Open or add a clip first — captions belong to one clip.');return;}
+  if(!sourceFile){alert('Open the original video file again first: captions are cut from its audio.');return;}
+  if(!window.AudioContext&&!window.webkitAudioContext){alert('This browser has no Web Audio, so the clip audio cannot be read here. You can still type caption lines and download an .srt file.');return;}
+  if(activeExportIds.size){alert('An export is running. Wait for it to finish, then generate captions.');return;}
+  if(clip.end-clip.start<0.8){alert('This clip is too short to caption.');return;}
+  ccCapturing=true;ccStopRequested=false;
+  if($('ccGenerate'))$('ccGenerate').disabled=true;
+  if($('ccStop'))$('ccStop').disabled=false;
+  const progress=$('ccProgress');
+  if(progress)progress.value=0;
+  requestWakeLock();
+  try{
+    while((trackingPipelineRunning||movementRunning)&&!ccStopRequested){
+      ccStatus('Waiting for tracking to finish before listening to this clip…');
+      await ccSleep(500);
+    }
+    ccStatus('Reading this clip\'s audio (about '+Math.round(clip.end-clip.start)+'s)…');
+    const captured=await ccCaptureClipAudio(clip);
+    if(ccStopRequested)throw new Error('stopped');
+    const audio=captured&&captured.audio;
+    if(!audio||audio.length<1600)throw new Error('the clip audio came back empty — try another clip');
+    ccStatus('Loading the caption model (first time only, about 40 MB — keep this tab open)…');
+    const pipe=await ccTranscriber();
+    ccStatus('Writing captions… this usually takes about as long as the clip did.');
+    const result=await pipe(audio,{language:'en',task:'transcribe',chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+    const chunks=(result&&Array.isArray(result.chunks)&&result.chunks.length)
+      ?result.chunks
+      :[{text:(result&&result.text)||'',timestamp:[0,audio.length/CC_SAMPLE_RATE]}];
+    const maxChars=ccMaxChars(),built=[];
+    for(const chunk of chunks){
+      const text=String((chunk&&chunk.text)||'').trim();
+      if(!text)continue;
+      const stamp=(chunk&&chunk.timestamp)||[0,null];
+      const from=clip.start+(Number(stamp[0])||0);
+      const until=clip.start+(Number(stamp[1])||((Number(stamp[0])||0)+Math.max(1.2,text.length/16)));
+      built.push(...ccSplitChunk(text,from,Math.min(clip.end,Math.max(from+0.4,until)),maxChars));
+    }
+    const kept=built.filter(line=>line.end>clip.start+0.05&&line.start<clip.end-0.05);
+    if(!kept.length)throw new Error('no speech was recognised in this clip (it may be music, or too quiet)');
+    clip.captions=normalizeCaptions(kept);
+    projectDirty=true;ccRenderedSig='';
+    ccStatus('Captions ready: '+clip.captions.length+' line(s). Read them, fix any line, then download .srt or leave the burn tick-box on.');
+    log('Captions generated for '+clip.name+': '+clip.captions.length+' line(s) from the clip audio.');
+    renderCaptions(true);drawPreview();scheduleDraftSave();
+  }catch(err){
+    const message=String((err&&err.message)||err);
+    ccStatus('Caption generation stopped: '+message+'. You can still type caption lines by hand.');
+    log('Caption generation did not finish: '+message);
+  }finally{
+    ccCapturing=false;
+    ccStopRequested=false;
+    if($('ccGenerate'))$('ccGenerate').disabled=false;
+    if($('ccStop'))$('ccStop').disabled=true;
+    if(progress)progress.value=0;
+    releaseWakeLock();
+  }
+}
+// SRT written next to the trimmed segment, then burned in by FFmpeg. If the
+// bundled build has no libass, the caller re-renders without it.
+async function writeOfflineCaptions(ffmpeg,clip){
+  if(!ccBurnOn())return null;
+  const srt=captionsToSrt(clip);
+  if(!srt.trim())return null;
+  await ffmpeg.writeFile('captions.srt',new TextEncoder().encode(srt));
+  const size=Math.max(10,Math.round(18*ccSizePct()/100));
+  return "subtitles=captions.srt:force_style='FontName=Arial,FontSize="+size+",PrimaryColour=&H00FFFFFF,OutlineColour=&H90000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=26,Alignment=2'";
+}
+// --- Caption controls ---
+if($('ccGenerate'))$('ccGenerate').addEventListener('click',ccGenerate);
+if($('ccStop'))$('ccStop').addEventListener('click',()=>{ccStopRequested=true;ccStatus('Stopping caption generation…');});
+if($('ccAddLine'))$('ccAddLine').addEventListener('click',()=>ccAddLineAtPlayhead());
+if($('ccNewText'))$('ccNewText').addEventListener('keydown',event=>{
+  if(event.key!=='Enter')return;
+  event.preventDefault();
+  ccAddLineAtPlayhead();
+});
+if($('ccDownloadSrt'))$('ccDownloadSrt').addEventListener('click',()=>ccDownload('srt'));
+if($('ccDownloadVtt'))$('ccDownloadVtt').addEventListener('click',()=>ccDownload('vtt'));
+if($('ccSize'))$('ccSize').addEventListener('input',()=>{
+  if($('ccSizeValue'))$('ccSizeValue').textContent=ccSizePct()+'%';
+  drawPreview();
+});
+if($('ccBurn'))$('ccBurn').addEventListener('change',()=>{
+  log(ccBurnOn()?'Captions will be burned into exported video.':'Captions will not be burned in; the clip is exported clean and the .srt travels beside it.');
+  drawPreview();
+});
+if($('ccFile'))$('ccFile').addEventListener('change',async event=>{
+  const file=event.target.files&&event.target.files[0];
+  event.target.value='';
+  if(!file)return;
+  const clip=curClip();
+  if(!clip){alert('Open a clip first, then load its captions.');return;}
+  const parsed=parseCaptionFile(await file.text());
+  if(!parsed.length){alert('No caption timings were found in that file. Use an .srt or .vtt file.');return;}
+  // Times in the file start at the beginning of the clip, so shift them onto the video.
+  clip.captions=normalizeCaptions(parsed.map(line=>({start:clip.start+line.start,end:clip.start+line.end,text:line.text})));
+  projectDirty=true;ccRenderedSig='';
+  renderCaptions(true);drawPreview();scheduleDraftSave();
+  log('Loaded '+clip.captions.length+' caption line(s) for '+clip.name+' from '+file.name+'.');
+});
+if($('ccClear'))$('ccClear').addEventListener('click',()=>{
+  const clip=curClip();
+  if(!clip||!captionLines(clip).length){log('There are no captions to clear for this clip.');return;}
+  if(!confirm('Remove all '+captionLines(clip).length+' caption line(s) from '+clip.name+'?'))return;
+  clip.captions=[];
+  projectDirty=true;ccRenderedSig='';
+  renderCaptions(true);drawPreview();scheduleDraftSave();
+  log('Captions cleared for '+clip.name+'.');
+});
+
 // --- Cloud destination: a pasted Google Drive / Dropbox / OneDrive link ---
 // A web page cannot sign in to Drive, so MercyCut never uploads: it saves the clip,
 // then opens your link in a new tab so you can drop the file in yourself.
@@ -1775,9 +2552,10 @@ if($('autoSaveClips'))$('autoSaveClips').addEventListener('change',()=>{
   if($('autoSaveClips').checked)setTimeout(autoSaveReadyClips,0);
 });
 const activeExportIds=new Set();
-const exportControlIds=['fileInput','newClip','clipName','addClip','playBtn','playClip','loopClip','toggleOutput','slider','startMarker','endMarker','setStart','setEnd','startIn','endIn','saveChanges','cancelChanges','preset','outW','outH','exportSize','trackingSmoothness','trackingDetail','cloudDest','cloudDestUse','cloudOpen','autoTrack','stopTrack','addKey','clearKeys','detectPeople','clearSel','exportSel','exportAll','exportSelectedClips','exportAllClips','approveSelectedClips','rejectSelectedClips','approvalFilter','movementFind','movementStop','movementCount','movementClipLength','movementSample','movementSkipMinutes','movementTrackStep','movementTrackSize','movementSmoothness','movementPresetFastest','movementPresetFastSmooth','movementPresetAccurate','movementPresetSmoothest','movementPresetFinest','personConfidence','personMinSize','personIgnoreCorners','audioDelayMs','audioDelayReset','clearTrackingOverlay','testOfflineExporter','movementAllPeople'];
+const exportControlIds=['fileInput','newClip','clipName','addClip','playBtn','playClip','loopClip','toggleOutput','slider','startMarker','endMarker','setStart','setEnd','startIn','endIn','saveChanges','cancelChanges','preset','outW','outH','exportSize','trackingSmoothness','trackingDetail','cloudDest','cloudDestUse','cloudOpen','autoTrack','stopTrack','addKey','clearKeys','detectPeople','clearSel','exportSel','exportAll','exportSelectedClips','exportAllClips','approveSelectedClips','rejectSelectedClips','approvalFilter','movementFind','movementStop','movementCount','movementClipLength','movementSample','movementSkipMinutes','movementTrackStep','movementTrackSize','movementSmoothness','movementPresetFastest','movementPresetFastSmooth','movementPresetAccurate','movementPresetSmoothest','movementPresetFinest','personConfidence','personMinSize','personIgnoreCorners','audioDelayMs','audioDelayReset','clearTrackingOverlay','testOfflineExporter','movementAllPeople','movementMomentFocus','ccGenerate','ccStop','ccAddLine','ccNewText','ccFile','ccClear','ccDownloadSrt','ccDownloadVtt','ccMaxChars','ccBurn','ccSize'];
 function setExportControlsLocked(locked){
   exportControlIds.forEach(id=>{const el=$(id);if(el)el.disabled=locked;});
+  if(!locked&&$('ccStop')&&!ccCapturing)$('ccStop').disabled=true;
   cropBox.style.pointerEvents=locked?'none':'auto';
 }
 async function exportClip(c,skipApproval=false){
@@ -1856,7 +2634,7 @@ function applyProjectData(d,opts={}){
         return {
         ...c,id,number:Number.isInteger(c.number)?c.number:i+1,
         name:c.name||('Clip '+String(i+1).padStart(3,'0')),sourceName:c.sourceName||d.sourceName||sourceName,
-        keys:Array.isArray(c.keys)?c.keys:[],track,
+        keys:Array.isArray(c.keys)?c.keys:[],track,captions:normalizeCaptions(c.captions),
         reviewed:!!c.reviewed,exportStatus:c.exportStatus||'not-exported',batchSelected:!!c.batchSelected,
         favorite:!!c.favorite,thumbnail:c.thumbnail||'',
         approvalState:['suggested','needs-review','approved','rejected'].includes(c.approvalState)?c.approvalState:'needs-review',approvedAt:c.approvedAt||null,rejectedAt:c.rejectedAt||null,creationMethod:c.creationMethod||'manual',exportOutdated:!!c.exportOutdated,
@@ -1909,7 +2687,7 @@ $('projInput').addEventListener('change', async e => {
 // Only project data is stored on this device (clips, tracking and settings).
 // The video file itself is never stored, so you reopen the same video to continue.
 const DRAFT_KEY='mercycut-web-draft-v1';
-const DRAFT_SETTING_IDS=['preset','outW','outH','exportSize','trackingSmoothness','trackingDetail','movementTrackStep','movementTrackSize','movementSmoothness','movementCount','movementClipLength','movementSample','movementSkipMinutes','personConfidence','personMinSize','personIgnoreCorners','audioDelayMs','movementAllPeople'];
+const DRAFT_SETTING_IDS=['preset','outW','outH','exportSize','trackingSmoothness','trackingDetail','movementTrackStep','movementTrackSize','movementSmoothness','movementCount','movementClipLength','movementSample','movementSkipMinutes','personConfidence','personMinSize','personIgnoreCorners','audioDelayMs','movementAllPeople','movementMomentFocus','ccBurn','ccSize','ccMaxChars'];
 let draftTimer=null;
 function draftSnapshot(){
   const settings={};
@@ -2118,79 +2896,152 @@ function headInsideCrop(pt,ow,oh){
   const mx=crop.w*0.02,my=crop.h*0.02;
   return head.x>=crop.x-mx&&head.x+head.w<=crop.x+crop.w+mx&&head.y>=crop.y-my&&head.y+head.h<=crop.y+crop.h+my;
 }
+// --- Best-moment scoring (v2.1) ---
+// How a window is judged:
+//  * movement is only measured between two detections of the SAME person, so it
+//    can never jump across a gap where nobody was found;
+//  * a single sample that hops more than a hand-span is capped — that is the
+//    tracker landing on someone else, and it used to win entire windows;
+//  * a window still has to pass coverage and head-in-frame first, then it scores
+//    on total distance, how much of the window was moving, and how steady it was.
+const MOTION_JUMP_CAP=0.4;
+// A step counts as movement when the person moved at least this much — a speed,
+// expressed per second, so a 1 s check and a 10 s check agree on who is moving.
+const MOTION_MIN_STEP=0.004;
+const MOTION_MIN_SPEED=0.003;
+const MAX_WINDOWS_PER_PERSON=420;
+function momentFocus(){
+  const el=$('movementMomentFocus');
+  const value=el?el.value:'balanced';
+  return ['balanced','sustained','big'].includes(value)?value:'balanced';
+}
+function momentFocusLabel(){
+  const focus=momentFocus();
+  return focus==='sustained'?'steady, sustained action':focus==='big'?'big gestures and peaks':'total movement';
+}
+function windowOverlap(a,b){
+  const inter=Math.min(a.end,b.end)-Math.max(a.start,b.start);
+  if(inter<=0)return 0;
+  return inter/Math.max(0.001,Math.min(a.end-a.start,b.end-b.start));
+}
+function lowerBound(sorted,value){
+  let lo=0,hi=sorted.length;
+  while(lo<hi){const mid=(lo+hi)>>1;if(sorted[mid]<value)lo=mid+1;else hi=mid;}
+  return lo;
+}
+// Overlapping windows: a burst that straddles two tiles is seen by a window that
+// starts between them. The old fixed tiling could not see it, so the best moment
+// was often split across two weaker clips.
+function movementWindowChunks(startAt,endAt,target){
+  const span=Math.max(0,endAt-startAt);
+  if(span<=target*1.25)return [{start:startAt,end:endAt}];
+  const step=Math.max(target/4,span/MAX_WINDOWS_PER_PERSON);
+  const chunks=[],seen=new Set();
+  const push=chunk=>{const key=Math.round(chunk.start*10);if(seen.has(key))return;seen.add(key);chunks.push(chunk);};
+  for(let s=startAt;s<endAt-target*0.35;s+=step)push({start:s,end:Math.min(endAt,s+target)});
+  const last=chunks[chunks.length-1];
+  if(!last||endAt-last.end>0.01)push({start:Math.max(startAt,endAt-target),end:endAt});
+  return chunks;
+}
+function motionProfile(points,W,H){
+  const steps=[];
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],dt=Math.max(0.001,b.t-a.t);
+    const dx=(b.cx-a.cx)/W,dy=(b.cy-a.cy)/H,raw=Math.sqrt(dx*dx+dy*dy);
+    steps.push({dt,dx,dy,raw,d:raw,minStep:Math.max(MOTION_MIN_STEP,Math.min(0.05,MOTION_MIN_SPEED*dt))});
+  }
+  // A step far beyond this window's normal movement is the tracker landing on
+  // someone else. The threshold adapts to the sampling rate and to how much this
+  // person actually moves, so real fast movement is not flattened — only the
+  // single outlier is clipped.
+  const sortedRaw=steps.map(step=>step.raw).sort((a,b)=>a-b);
+  const medianRaw=sortedRaw.length?sortedRaw[Math.floor(sortedRaw.length/2)]:0;
+  const jumpCap=Math.max(0.02,Math.min(MOTION_JUMP_CAP,medianRaw*2.5));
+  steps.forEach(step=>{step.d=Math.min(step.raw,jumpCap);});
+  const active=steps.filter(s=>s.d>=s.minStep);
+  const total=steps.reduce((sum,s)=>sum+s.d,0);
+  const speeds=active.map(s=>s.d/s.dt).sort((a,b)=>a-b);
+  const mean=speeds.length?speeds.reduce((a,b)=>a+b,0)/speeds.length:0;
+  const median=speeds.length?speeds[Math.floor(speeds.length/2)]:0;
+  // 90th percentile, not the single largest frame: one lucky spike should not
+  // define a "big gesture" window.
+  const peak=speeds.length?speeds[Math.max(0,Math.floor(speeds.length*0.9)-1)]:0;
+  const variance=speeds.length?speeds.reduce((a,b)=>a+(b-mean)*(b-mean),0)/speeds.length:0;
+  const steadiness=mean>1e-6?Math.max(0,1-Math.sqrt(variance)/mean):0;
+  let reversals=0;
+  for(let i=1;i<active.length;i++){
+    if(Math.abs(active[i].dx)>0.004&&Math.abs(active[i-1].dx)>0.004&&Math.sign(active[i].dx)!==Math.sign(active[i-1].dx))reversals++;
+  }
+  const moveRatio=steps.length?active.length/steps.length:0,focus=momentFocus();
+  let score;
+  if(focus==='sustained')score=(median*active.length+total*0.35)*(0.55+0.45*steadiness)*(0.5+0.5*moveRatio);
+  else if(focus==='big')score=(peak*active.length*0.75+total*0.5)*(0.5+0.5*moveRatio);
+  else score=total*(0.6+0.4*moveRatio)*(0.75+0.25*steadiness);
+  return {total,steps:steps.length,active:active.length,moveRatio,steadiness,peak,median,reversals,score};
+}
 function scoreWindowsForPerson(track,startAt,endAt,target,allSampleTimes){
-  const min=target*0.75,max=target*1.25,os=outSize(),W=video.videoWidth||1,H=video.videoHeight||1;
-  const chunks=[];
-  if(endAt-startAt<=max)chunks.push({start:startAt,end:endAt});
-  else for(let s=startAt;s<endAt;s+=target)chunks.push({start:s,end:Math.min(endAt,s+target)});
+  const os=outSize(),W=video.videoWidth||1,H=video.videoHeight||1;
   const points=track.points.slice().sort((a,b)=>a.t-b.t),out=[];
-  for(const chunk of chunks){
-    if(chunk.end-chunk.start<Math.min(min,endAt-startAt))continue;
-    const windowTimes=allSampleTimes.filter(t=>t>=chunk.start&&t<=chunk.end);
+  if(!points.length)return out;
+  const timesAll=allSampleTimes.slice().sort((a,b)=>a-b);
+  if(!timesAll.length)return out;
+  const spacing=timesAll.length>1?(timesAll[timesAll.length-1]-timesAll[0])/(timesAll.length-1):5;
+  const tol=Math.max(0.01,spacing*0.5),bridge=Math.max(0.01,spacing*1.5);
+  // Presence with a one-sample bridge: a sample counts when the person was seen
+  // at it, or was seen in the samples either side. One missed detection is
+  // detector flicker, not an empty frame. Prefix sums keep this fast on long
+  // services — a per-window scan of every sample used to dominate the search.
+  const seen=new Uint8Array(timesAll.length);
+  let cursor=0;
+  for(let i=0;i<timesAll.length;i++){
+    const t=timesAll[i];
+    while(cursor<points.length&&points[cursor].t<t-tol)cursor++;
+    let found=false;
+    if(cursor<points.length&&Math.abs(points[cursor].t-t)<tol)found=true;
+    if(!found&&cursor+1<points.length&&Math.abs(points[cursor+1].t-t)<tol)found=true;
+    if(!found&&cursor>0&&cursor<points.length){
+      const before=points[cursor-1],after=points[cursor];
+      if(t-before.t>0&&t-before.t<=bridge&&after.t-t>0&&after.t-t<=bridge)found=true;
+    }
+    seen[i]=found?1:0;
+  }
+  const prefix=new Float64Array(timesAll.length+1);
+  for(let i=0;i<timesAll.length;i++)prefix[i+1]=prefix[i]+seen[i];
+  for(const chunk of movementWindowChunks(startAt,endAt,target)){
+    const lo=lowerBound(timesAll,chunk.start),hi=lowerBound(timesAll,chunk.end+1e-6);
+    const windowCount=hi-lo;
+    if(windowCount<1)continue;
     const inside=points.filter(p=>p.t>=chunk.start&&p.t<=chunk.end);
     if(inside.length<2)continue;
-    // Presence is counted with a one-sample bridge: a sample counts when the person
-    // was detected at it, or detected in the samples either side of it. A single
-    // missed detection is detector flicker, not an empty frame — counting it as
-    // absence used to cost a person a whole 2-minute window, which is why other
-    // people on screen ended up with no clip at the default clip length.
-    const step=allSampleTimes.length>1?(allSampleTimes[1]-allSampleTimes[0]):5;
-    let seenSamples=0;
-    for(const t of windowTimes){
-      if(points.some(p=>Math.abs(p.t-t)<step*0.5)){seenSamples++;continue;}
-      const before=points.some(p=>t-p.t>0&&t-p.t<=step*1.5);
-      const after=points.some(p=>p.t-t>0&&p.t-t<=step*1.5);
-      if(before&&after)seenSamples++;
-    }
-    const coverage=windowTimes.length?seenSamples/windowTimes.length:0;
+    const coverage=(prefix[hi]-prefix[lo])/windowCount;
     if(coverage<0.8)continue; // never clip a window this person is mostly not in
-    let total=0,moving=0;
-    for(let i=1;i<inside.length;i++){
-      const a=inside[i-1],b=inside[i];
-      const dx=(b.cx-a.cx)/W,dy=(b.cy-a.cy)/H,d=Math.sqrt(dx*dx+dy*dy);
-      if(d>=0.02){total+=d;moving++;}
-    }
-    if(!(total>0))continue; // still person, no movement, no clip
+    const profile=motionProfile(inside,W,H);
+    if(!(profile.total>0))continue; // still person, no movement, no clip
+    if(profile.active<Math.min(2,Math.max(1,inside.length-1)))continue;
     const faceScore=inside.filter(p=>headInsideCrop(p,os.w,os.h)).length/inside.length;
     if(faceScore<0.8)continue; // face must be in the exported frame for this person
-    if(moving<Math.min(2,Math.max(1,inside.length-1)))continue;
-    out.push({start:chunk.start,end:chunk.end,track:inside,activityScore:total,movingSamples:moving,sampleCount:inside.length,coverage,faceScore});
+    out.push({start:chunk.start,end:chunk.end,track:inside,activityScore:profile.score,motionTotal:profile.total,
+      steady:profile.steadiness,peak:profile.peak,reversals:profile.reversals,focus:momentFocus(),
+      movingSamples:profile.active,sampleCount:inside.length,coverage,faceScore});
   }
   return out.sort((a,b)=>b.activityScore-a.activityScore);
 }
-function buildMovementCandidates(samples, startAt, endAt, topN){
-  const target=parseFloat($('movementClipLength') ? $('movementClipLength').value : 120)||120, min=target*0.75, max=target*1.25;
-  const chunks=[];
-  if(endAt-startAt<=max){ chunks.push({start:startAt, end:endAt}); }
-  else { for(let s=startAt; s<endAt; s+=target){ chunks.push({start:s, end:Math.min(endAt, s+target)}); } }
-  const W=video.videoWidth||1, H=video.videoHeight||1;
-  const scored=chunks.filter(c=>c.end-c.start>=Math.min(min, endAt-startAt)).map(c=>{
-    const allInChunk=samples.filter(s=>s.t>=c.start && s.t<c.end).sort((a,b)=>a.t-b.t);
-    const inside=allInChunk.filter(s=>s.cx!==null);
-    const totalSamples=allInChunk.length;
-    const coverage=totalSamples ? inside.length/totalSamples : 0;
-    let total=0, moving=0;
-    // Scanner skip rule (Shia, 2026-11-02): a place with no person is never used.
-    // Movement is only counted between two consecutive detected samples, so it
-    // can never jump across an empty gap where nobody was in the video.
-    for(let i=1;i<allInChunk.length;i++){
-      const prev=allInChunk[i-1], curr=allInChunk[i];
-      if(prev.cx===null || curr.cx===null) continue;
-      const dx=(curr.cx-prev.cx)/W, dy=(curr.cy-prev.cy)/H;
-      const d=Math.sqrt(dx*dx+dy*dy);
-      if(d>=0.02){ total+=d; moving++; }
-    }
-    const dur=Math.max(1, c.end-c.start);
-    return {start:c.start, end:c.end, cues:[], activityScore:total, movementPerSecond:total/dur, movingSamples:moving, sampleCount:inside.length, totalSamples, coverage};
-  });
-  const skippedNoPerson=scored.filter(s=>s.sampleCount<2 || s.coverage<0.8).length;
-  if(skippedNoPerson) log('Scanner skipped '+skippedNoPerson+' window(s) where no person was found in most samples — those places will not become clips.');
-  const scoredDetected=scored.filter(s=>s.sampleCount>=2 && s.coverage>=0.8);
-  scoredDetected.sort((a,b)=>b.activityScore-a.activityScore);
-  const maxScore=Math.max(...scoredDetected.map(s=>s.activityScore), 0.001);
-  scoredDetected.forEach(s=>{ s.activityScoreNorm=s.activityScore/maxScore; });
-  return scoredDetected.slice(0, Math.max(1, topN)).sort((a,b)=>a.start-b.start);
+// Single-person mode uses exactly the same scorer, so both modes agree on what
+// "the best moment" means and neither can be fooled by a tracking swap.
+function buildMovementCandidates(samples,startAt,endAt,topN){
+  const target=parseFloat($('movementClipLength')?$('movementClipLength').value:120)||120;
+  const points=samples.filter(s=>s.cx!==null).map(s=>({t:s.t,cx:s.cx,cy:s.cy,w:0,h:0,score:1}));
+  if(!points.length)return [];
+  const windows=scoreWindowsForPerson({points},startAt,endAt,target,samples.map(s=>s.t));
+  const picked=[];
+  for(const win of windows){
+    if(picked.length>=topN)break;
+    if(picked.some(p=>windowOverlap(p,win)>0.3))continue;
+    picked.push(win);
+  }
+  return picked.sort((a,b)=>a.start-b.start);
 }
+
 function createMovementClips(candidates){
   if(!video.videoWidth||!sourceName) return 0;
   const avoid=true; let added=0, skipped=0;
@@ -2203,15 +3054,15 @@ function createMovementClips(candidates){
     if(avoid&&clips.some(c=>c.sourceName===sourceName&&samePerson(c)&&Math.min(c.end,item.end)-Math.max(c.start,item.start)>=Math.min(c.end-c.start,duration)*.8)){skipped++;continue;}
     const n=Math.max(0,...clips.map(c=>c.number||0))+1;
     const c={id:newClipId(),number:n,name:item.personLabel?item.personLabel+' moment '+String(n).padStart(3,'0'):'Suggested moment '+String(n).padStart(3,'0'),sourceName,start:item.start,end:item.end,
-      outW:vertical?1080:(parseInt($('outW').value)||1080),outH:vertical?1920:(parseInt($('outH').value)||1920),keys:[],track:[],
+      outW:vertical?1080:(parseInt($('outW').value)||1080),outH:vertical?1920:(parseInt($('outH').value)||1920),keys:[],track:[],captions:[],
       reviewed:false,approvalState:'suggested',approvedAt:null,rejectedAt:null,creationMethod:'auto-movement',sourceIdentity,trackingStatus:'queued',trackingProgress:0,trackingValidated:false,trackingTargetId:item.targetId||trackingTargetId||'',personId:item.personId||'',personLabel:item.personLabel||'',targetAnchor:item.anchor||null,smoothness:($('movementSmoothness') ? parseInt($('movementSmoothness').value)||70 : 70),
-      suggestionRationale:(item.personLabel?item.personLabel+' — ':'')+'best movement in this window. Movement score '+item.activityScore.toFixed(2)+' (filtered, frame-normalised), '+item.movingSamples+' moving samples out of '+item.sampleCount+' detected samples'+(item.coverage?(' ('+Math.round(item.coverage*100)+'% of samples had this person)'):'')+(item.faceScore?('; head/face inside the exported frame in '+Math.round(item.faceScore*100)+'% of samples'):'')+'. Scanner skipped places with no person. No captions, no sound used.',
+      suggestionRationale:(item.personLabel?item.personLabel+' — ':'')+'best moment here for '+momentFocusLabel()+'. Movement score '+item.activityScore.toFixed(3)+', '+item.movingSamples+' moving samples of '+item.sampleCount+' detected'+(Number.isFinite(item.steady)?', steadiness '+Math.round(item.steady*100)+'%':'')+(item.coverage?('; this person was in '+Math.round(item.coverage*100)+'% of the window'):'')+(item.faceScore?('; head inside the exported frame in '+Math.round(item.faceScore*100)+'%'):'')+'. Tracker swaps are capped, and places with no person are skipped. Sound is not used to pick moments.',
       exportStatus:'not-exported',exportOutdated:false,batchSelected:false,favorite:false};
     clips.push(c); added++;
   }
   projectDirty=projectDirty||added>0;
   if(added){const created=clips.slice(-added);created.forEach(queueClipTracking);if(sel<0){sel=clips.indexOf(created[0]);loadClipToUI(curClip());}renderClips();}
-  log('Movement clips created '+added+'; '+skipped+' duplicate(s) skipped. No captions, no transcript.');
+  log('Movement clips created '+added+'; '+skipped+' duplicate(s) skipped. Sound is not used to pick moments.');
   return added;
 }
 function fmtDuration(sec){
@@ -2394,15 +3245,28 @@ async function findBestMovementClips(){
         $('movementStatus').textContent='Found '+people.length+' person(s), but no window passed the checks. A window only becomes a clip when that person is found in at least 80% of its samples, actually moves, and keeps their head inside the exported frame. Try a shorter clip length, a wider Size preset, or “Any size”.';
         return;
       }
-      // Everyone gets one clip before anyone gets a second one.
+      // Round-robin fairness plus variety: every person gets their best window
+      // before anyone gets a second one, and two windows for the same person never
+      // overlap by more than 30%. The old code took window #2 for a person even
+      // when it was the same moment again, so one busy stretch could fill the list.
+      const queues=usable.map(p=>({p,windows:p.windows.slice()}));
       const picked=[];
-      for(let round=0;round<Math.max(1,topN);round++){
-        for(const p of usable){
+      for(let round=0;round<Math.max(1,topN)&&picked.length<topN;round++){
+        let addedThisRound=0;
+        for(const q of queues){
           if(picked.length>=topN)break;
-          const w=p.windows[round]; if(!w)continue;
-          const startPoint=p.track.points.find(q=>q.t>=w.start)||p.track.points[p.track.points.length-1];
-          picked.push({...w,personId:p.track.id,personLabel:p.track.label,anchor:{cx:startPoint.cx,cy:startPoint.cy,w:startPoint.w,h:startPoint.h},targetId:sourceIdentity+'|scan:'+p.track.id+'@'+Math.round(startPoint.cx)+','+Math.round(startPoint.cy)});
+          let win=null;
+          while(q.windows.length){
+            const candidate=q.windows.shift();
+            if(picked.some(x=>x.personId===q.p.track.id&&windowOverlap(x,candidate)>0.3))continue;
+            win=candidate;break;
+          }
+          if(!win)continue;
+          const startPoint=q.p.track.points.find(pt=>pt.t>=win.start)||q.p.track.points[q.p.track.points.length-1];
+          picked.push({...win,personId:q.p.track.id,personLabel:q.p.track.label,anchor:{cx:startPoint.cx,cy:startPoint.cy,w:startPoint.w,h:startPoint.h},targetId:sourceIdentity+'|scan:'+q.p.track.id+'@'+Math.round(startPoint.cx)+','+Math.round(startPoint.cy)});
+          addedThisRound++;
         }
+        if(!addedThisRound)break;
       }
       // The total-clip limit is applied after everyone has had a first turn. If it
       // ran out before every person had a clip, remember it so the report can say so
@@ -2434,7 +3298,7 @@ async function findBestMovementClips(){
         peopleReport+='; '+leftOut+' left out'+(why.length?': '+why.join('; '):'')+'';
       }
     }
-    $('movementStatus').textContent='Found '+added+' clip(s), about '+fmtDuration(clipLengthSel)+' each'+peopleReport+'. Now tracking the person in each one automatically — no captions. Wait for tracking to finish, then tick the clips you want and press Save Picked Clips.';
+    $('movementStatus').textContent='Found '+added+' clip(s), about '+fmtDuration(clipLengthSel)+' each'+peopleReport+'. Now tracking the person in each one automatically. Wait for tracking to finish, then tick the clips you want and press Save Picked Clips.';
     const trackStart=Date.now();
     const trackTimer=setInterval(()=>{
       const elapsed=(Date.now()-trackStart)/1000;
@@ -2473,6 +3337,7 @@ $('movementPresetFastSmooth').addEventListener('click', ()=>applyMovementPreset(
 $('movementPresetAccurate').addEventListener('click', ()=>applyMovementPreset(0.5, 640, 55, 'Most Accurate'));
 $('movementPresetSmoothest').addEventListener('click', ()=>applyMovementPreset(1, 512, 85, 'Smoothest'));
 $('movementPresetFinest').addEventListener('click', ()=>applyMovementPreset(0.1, 640, 70, 'Finest'));
+if($('movementMomentFocus')) $('movementMomentFocus').addEventListener('change',()=>{ if($('movementStatus')) $('movementStatus').textContent='Best moment now means '+momentFocusLabel()+'. Clips already found are not re-scored — press Find Best Movement Clips again to use this. Caption lines are not affected.'; });
 if($('clearTrackingOverlay')) $('clearTrackingOverlay').addEventListener('click', clearTrackingOverlay);
 if($('movementSmoothness')) $('movementSmoothness').addEventListener('input', ()=>{
   const v=parseInt($('movementSmoothness').value)||70;
@@ -2487,6 +3352,7 @@ window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return;
   if(e.key==='s'||e.key==='S'){e.preventDefault();setRangeBoundary('start',video.currentTime);}
   else if(e.key==='e'||e.key==='E'){e.preventDefault();setRangeBoundary('end',video.currentTime);}
+  else if(e.key==='c'||e.key==='C'){e.preventDefault();ccAddLineAtPlayhead();}
   else if(e.code==='Space'){e.preventDefault();$('playBtn').click();}
 });
 window.addEventListener('beforeunload',e=>{
