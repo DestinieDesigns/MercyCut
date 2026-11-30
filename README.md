@@ -1,6 +1,6 @@
 # MercyCut Web v2 — Movement Clips
 
-Simple web app, no prompt, no captions needed.
+Simple web app, no prompt. Movement clips first; captions are optional and written by hand in the Transcript & captions tab.
 
 1. Upload a video.
 2. Pick the person to follow (Person 1, 2, 3, or 4).
@@ -18,8 +18,11 @@ can keep or move to another computer.
 
 Open `index.html` in Chrome directly (not in a preview panel).
 No video is uploaded — everything runs in the browser tab, except the first-time
-download of the person-detection model. This v2 version has no captions, no
-transcripts and no Whisper: movement clips only.
+download of the person-detection model. This v2 version has no speech recognition
+and no Whisper: the Transcript & captions tab takes the words you paste, times them
+across the video, shows them over the preview, and downloads an .srt or .vtt file.
+It does not listen to the audio and it does not burn captions into the exported
+video yet.
 
 ## GitHub Pages
 

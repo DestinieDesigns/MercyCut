@@ -8,100 +8,297 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234b0082'/%3E%3Cpath d='M25 18l22 14-22 14z' fill='%23ffc107'/%3E%3C/svg%3E">
 <title>MercyCut Web v2 — Movement Clips</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;height:100vh;overflow:hidden;background:#1d0a38;color:#fdf6e3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;display:flex;flex-direction:column}
-  header{padding:14px 18px;border-bottom:4px solid #ffc107;background:linear-gradient(90deg,#4b0082,#2a0a68);flex:none;max-height:46vh;overflow-y:auto;overscroll-behavior:contain} h1{margin:0 0 4px;font-size:20px} p{margin:4px 0;color:#f3e9d2} .homTag{color:#ffd54f;font-weight:800;letter-spacing:.4px} header h2{font-size:16px} header h3{font-size:15px;margin:10px 0 2px} header video{margin:4px 0;border:1px solid #6a1b9a;border-radius:6px} header a{color:#ffd54f}
-  .wrap{width:100%;max-width:none;margin:0;padding:10px 14px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-  .editorShell{display:grid;grid-template-columns:300px minmax(360px,1.5fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
+  /* ---------- MercyCut look: deep purple, gold accents, higher contrast ---------- */
+  :root{
+    --bg:#150a28; --bg-deep:#0f0620;
+    --surface:#2a1150; --surface-2:#33175f; --surface-3:#1e0d38; --surface-4:#241040;
+    --line:#5c2b91; --line-soft:#472274;
+    --gold:#ffc94a; --gold-deep:#ffb300; --gold-soft:#ffdd8f;
+    --ink:#fdf7ea; --ink-dim:#e8dff6; --muted:#c9bcdd;
+    --danger:#ff9b9b; --good:#8ce99e;
+    --radius:14px;
+    --shadow:0 18px 40px -28px #000;
+  }
+  *{box-sizing:border-box;scrollbar-color:#4f2585 var(--bg);scrollbar-width:thin}
+  body{margin:0;height:100vh;overflow:hidden;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-direction:column;
+    background:radial-gradient(1100px 620px at 6% -14%,#4c1c88 0%,rgba(76,28,136,0) 62%),radial-gradient(900px 520px at 100% 0%,#30115f 0%,rgba(48,17,95,0) 58%),linear-gradient(180deg,#1b0d33,var(--bg) 46%,var(--bg-deep))}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#4f2585;border:2px solid transparent;background-clip:padding-box;border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:#6a35ab;background-clip:padding-box}
+  a{color:var(--gold-soft);text-decoration-thickness:2px;text-underline-offset:2px}
+
+  header{padding:7px 16px;border-bottom:3px solid var(--gold);background:linear-gradient(100deg,#4b0082 0%,#3a1173 48%,#2b0a5e 100%);flex:none;box-shadow:0 22px 40px -34px #000}
+  .appBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brandRow{display:flex;gap:10px;align-items:center;min-width:0}
+  .brandMark{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;padding-left:2px;font-size:14px;font-weight:900;color:#2a0a68;background:linear-gradient(160deg,#ffd76a,#ffb300);box-shadow:0 10px 22px -12px #000}
+  .brandText{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px;line-height:1.2}
+  p{margin:7px 0;color:var(--ink-dim)}
+  .homTag{display:inline-block;margin:0;padding:2px 8px;border-radius:999px;background:rgba(255,201,74,.13);border:1px solid rgba(255,201,74,.4);color:var(--gold-soft);font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  header h2{font-size:17px;color:var(--gold-soft);margin:16px 0 6px}
+  header h3{font-size:15px;margin:14px 0 3px;color:var(--gold-soft)}
+  header video{margin:6px 0;border:1px solid var(--line);border-radius:8px;background:#000}
+  header a{color:var(--gold-soft)}
+  .headerButtons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .headerButtons button{padding:6px 10px;font-size:12.5px}
+  .filePick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-dim);background:#1b0c33;border:1px solid #5a2b93;border-radius:8px;padding:4px 8px}
+  .filePick:hover{border-color:var(--gold)}
+  .filePick input[type=file]{width:96px;font-size:11px;color:var(--muted);border:0;background:none;padding:0}
+  @media(max-width:1400px){.homTag{display:none}}
+
+  /* Instructions and tutorials float over the app instead of pushing it down */
+  .helpPanel{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:60;width:min(900px,94vw);max-height:80vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#2f1a52,#241040);border:1px solid var(--line);border-radius:14px;padding:18px 22px;box-shadow:0 40px 80px -40px #000}
+
+  .wrap{width:100%;max-width:none;margin:0;padding:8px 12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .editorShell{display:grid;grid-template-columns:minmax(420px,1.5fr) minmax(380px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
   .clipSidebar,.previewColumn,.controlColumn{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-  .clipSidebar{display:flex;flex-direction:column;background:#2a1050;border:1px solid #6a1b9a;border-radius:10px;padding:12px}
-  .previewColumn .card,.controlColumn .card{margin-bottom:10px}
-  @media(max-width:1100px){.editorShell{grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(360px,1fr) minmax(280px,.8fr);overflow-y:auto}.clipSidebar{grid-row:1 / span 2}.previewColumn{grid-column:2;grid-row:1}.controlColumn{grid-column:2;grid-row:2;overflow:visible}}
-  @media(max-width:760px){body{height:auto;min-height:100vh;overflow:auto}.wrap{overflow:visible}.editorShell{display:flex;flex-direction:column;overflow:visible}.clipSidebar{max-height:45vh}.previewColumn,.controlColumn{overflow:visible}}
-  button{background:#6a1b9a;color:#fff;border:1px solid #ffc107;padding:8px 12px;border-radius:6px;cursor:pointer}
-  button:hover{background:#4b0082} button:disabled{opacity:.5}
-  input,select{background:#fff8e7;color:#2a0a68;border:1px solid #ffc107;border-radius:4px;padding:6px}
-  .card{background:#2e1557;border:1px solid #6a1b9a;border-radius:10px;padding:12px;margin-bottom:12px}
-  #stage{position:relative;background:#000;border:2px solid #ffc107;overflow:hidden;aspect-ratio:16/9}
+  .controlColumn{display:flex;flex-direction:column}
+  .panelShell{flex:1;min-height:0;align-items:stretch}
+  .panelRail{align-self:start}
+  .panelStack{min-height:0;height:100%}
+  .panelStack>[role="tabpanel"]{min-height:0}
+  .previewColumn .card{position:relative;margin-bottom:0;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+  .controlColumn .card{margin-bottom:10px}
+
+  button{font:inherit;font-size:13.5px;font-weight:650;line-height:1.25;padding:8px 13px;border-radius:9px;cursor:pointer;color:#fff;border:1px solid #7b46b8;
+    background:linear-gradient(180deg,#6534a4,#4d2386);transition:transform .12s ease,box-shadow .12s ease,background .12s ease,border-color .12s ease}
+  button:hover{background:linear-gradient(180deg,#7543b8,#5a2a9b);border-color:#a06bd8;transform:translateY(-1px);box-shadow:0 12px 22px -16px #000}
+  button:active{transform:translateY(0);box-shadow:none}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  #movementFind,#exportPickedClips,#exportSel,#addClip,#saveChanges,#captionSplit{
+    background:linear-gradient(180deg,#ffd76a,#ffb300);color:#2a0a68;border-color:#ffe08a;font-weight:800;box-shadow:0 12px 24px -16px rgba(255,179,0,.95)}
+  #movementFind:hover,#exportPickedClips:hover,#exportSel:hover,#addClip:hover,#saveChanges:hover,#captionSplit:hover{background:linear-gradient(180deg,#ffe089,#ffc21f);color:#24064f}
+  #clearAllClips,#rejectSelectedClips,#cancelExp,#stopTrack,#movementStop,#captionClear,#captionDel{
+    border-color:#a84f4f;color:#ffb4b4;background:linear-gradient(180deg,#4a1e3a,#3a1730)}
+  #clearAllClips:hover,#rejectSelectedClips:hover,#cancelExp:hover,#stopTrack:hover,#movementStop:hover,#captionClear:hover{border-color:#d06a6a;color:#ffd0d0}
+
+  input,select,textarea{font:inherit;font-size:13.5px;color:var(--ink);border-radius:8px;transition:border-color .12s ease,box-shadow .12s ease}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:#1b0c33;border:1px solid #5a2b93;padding:7px 10px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,74,.2)}
+  input::placeholder,textarea::placeholder{color:#9d8cb8}
+  input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold);cursor:pointer}
+  textarea{width:100%;resize:vertical;line-height:1.45}
+  select{appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#c9bcdd 50%),linear-gradient(135deg,#c9bcdd 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+  .card{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .card>h3{font-size:15px;font-weight:800;letter-spacing:.15px;line-height:1.35;color:var(--gold-soft);margin:0 0 10px;padding-left:10px;border-left:3px solid var(--gold)}
+  .card>h4{font-size:13.5px;font-weight:800;color:var(--gold-soft);letter-spacing:.1px}
+
+  .clipSidebar{display:flex;flex-direction:column;background:linear-gradient(180deg,#2f1559,#281049);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+  .clipSidebar[hidden]{display:none}
+  .clipSidebar h2{font-size:16px;margin:0 0 10px;color:var(--gold-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;letter-spacing:.2px}
+  #clipCount{background:rgba(255,201,74,.16);border:1px solid rgba(255,201,74,.42);color:var(--gold-soft);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800}
+  .clipTools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+  .clipTools input,.clipTools select{width:100%;min-width:0}
+  .clipList{flex:1;min-height:70px;overflow-y:auto;padding-right:2px}
+  #panelLibrary{max-height:100%;overflow:hidden}
+  #panelLibrary .clipList{max-height:min(58vh,500px)}
+  #panelCaptions{height:100%}
+  #panelCaptions .card{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+  #panelCaptions .capList{flex:1 1 auto;min-height:80px;max-height:none}
+  .clipTools .danger{border-color:#a84f4f;color:#ffb4b4;background:linear-gradient(180deg,#4a1e3a,#3a1730)}
+  .clipSidebar>.clipActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -12px -12px;padding:9px 12px;background:#2a1050;border-top:1px solid var(--line);border-radius:0 0 13px 13px;position:sticky;bottom:0;z-index:2}
+  .clipSidebar>.clipActions button{padding:7px 6px;font-size:12px;line-height:1.15}
+  .clipActions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .clipActions button{padding:5px 8px;font-size:12px}
+  .clipActions .reviewClipAction{border-color:#a98724;color:#ffe08a}
+  .clipActions .approveClipAction{border-color:#43875a;color:#9ef0b1}
+  .clipActions .danger{border-color:#a84f4f;color:#ffb4b4;background:linear-gradient(180deg,#4a1e3a,#3a1730)}
+  .clipActions label{display:flex;gap:5px;align-items:center;font-size:12px}
+  .clipEmpty{border:1px dashed var(--line);border-radius:10px;padding:13px;background:var(--surface-4);color:var(--ink-dim);font-size:13px;line-height:1.55}
+  .clipEmpty strong{display:block;margin-bottom:4px;color:var(--gold-soft);font-size:14px}
+  .clipEmpty p{margin:0}
+  .clipEmpty em{color:var(--gold-soft);font-style:normal;font-weight:800}
+  .clipCard{border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-4);padding:9px;margin:8px 0;cursor:pointer;transition:border-color .12s ease,background .12s ease,box-shadow .12s ease}
+  .clipCard:hover{border-color:#7c45b8;background:#2b1250}
+  .clipCard.selected{border:2px solid var(--gold);background:#3a1668;box-shadow:0 0 0 3px rgba(255,201,74,.16)}
+  .clipCard-top{display:flex;gap:8px;align-items:center}
+  .clipThumb{position:relative;width:94px;height:58px;flex:none;background:#111 center/cover no-repeat;border-radius:6px;border:1px solid #4b3268}
+  .clipNumber{position:absolute;left:4px;top:4px;background:#111d;color:#fff;padding:1px 5px;border-radius:4px;font-weight:800}
+  .clipTitle{width:100%;min-width:0}
+  .clipTimes,.clipMeta{font-size:12px;color:var(--ink-dim);margin-top:5px}
+  .clipCard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .clipMore{position:relative}
+  .clipMore summary{cursor:pointer;padding:5px 8px;list-style:none}
+  .clipMore summary::-webkit-details-marker{display:none}
+  .clipMore[open]{border:1px solid #5c3f80;border-radius:8px;padding:4px}
+  .clipMore button{margin:2px}
+  .clipHelp{font-size:12.5px;color:var(--ink-dim)}
+  .clipHelp summary{cursor:pointer;color:var(--gold-soft);font-weight:700}
+  #appStatus{margin:0;flex:none;padding:6px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #info{font-size:12.5px;color:var(--ink-dim);flex:1 1 300px;min-width:0}
+  .statusLog{margin-left:auto}
+  .statusLog>summary{cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-soft);list-style:none}
+  .statusLog>summary::-webkit-details-marker{display:none}
+  .statusLog>summary::before{content:"▸ "}
+  .statusLog[open]>summary::before{content:"▾ "}
+  #log{margin-top:6px;white-space:pre-wrap;background:#120a24;border:1px solid #3a2160;border-radius:9px;padding:8px 10px;max-height:96px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#d9cfee}
+
+  #stage{position:relative;flex:1 1 0;min-height:200px;background:#000;border:2px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:0 24px 48px -30px #000}
   #stage video{width:100%;height:100%;object-fit:contain;display:block}
-  #cropBox{position:absolute;border:3px solid #ffc107;box-shadow:0 0 0 9999px rgba(0,0,0,.35);cursor:move;touch-action:none}
-  #cropBox .tag{position:absolute;top:-22px;left:0;background:#ffc107;color:#2a0a68;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px}
-  #candidates{position:absolute;inset:0;pointer-events:none}
-  #trackingOverlay{position:absolute;inset:0;pointer-events:none}
-  #trailCanvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+  #cropBox{position:absolute;border:3px solid var(--gold);box-shadow:0 0 0 9999px rgba(0,0,0,.35);cursor:move;touch-action:none}
+  #cropBox .tag{position:absolute;top:-22px;left:0;background:var(--gold);color:#2a0a68;font-size:12px;font-weight:800;padding:2px 7px;border-radius:5px}
+  #candidates,#trackingOverlay,#trailCanvas{position:absolute;inset:0;pointer-events:none}
+  #trailCanvas{width:100%;height:100%}
+  #captionOverlay{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:6;max-width:88%;padding:5px 12px;border-radius:8px;
+    background:rgba(11,5,20,.72);color:#fff;text-align:center;font-weight:800;line-height:1.28;font-size:clamp(12px,2vw,22px);
+    text-shadow:0 2px 6px #000;white-space:pre-line;display:none;pointer-events:none}
+  #captionOverlay.on{display:block}
+
   .trackBox{position:absolute;border:3px solid rgba(46,204,113,.95);border-radius:50%;box-shadow:0 0 28px 10px rgba(46,204,113,.55), inset 0 0 30px rgba(46,204,113,.25);background:radial-gradient(ellipse at center, rgba(46,204,113,.20) 0%, rgba(46,204,113,.06) 60%, transparent 75%)}
   .trackBox.other{border-color:rgba(170,170,170,.8);border-width:2px;opacity:.55;box-shadow:0 0 16px 6px rgba(170,170,170,.35);background:radial-gradient(ellipse at center, rgba(170,170,170,.15) 0%, transparent 70%)}
   .trackBox.lost{border-color:#e74c3c;border-style:dashed;border-width:4px;box-shadow:0 0 28px 10px rgba(231,76,60,.55), inset 0 0 30px rgba(231,76,60,.25);background:radial-gradient(ellipse at center, rgba(231,76,60,.20) 0%, rgba(231,76,60,.06) 60%, transparent 75%)}
-  .trackBox span{position:absolute;top:-24px;left:0;background:#2ecc71;color:#000;font-size:14px;font-weight:800;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .trackBox span{position:absolute;top:-24px;left:0;background:#2ecc71;color:#000;font-size:14px;font-weight:800;padding:2px 6px;border-radius:5px;white-space:nowrap}
   .trackBox.other span{background:#aaa}
   .trackBox.lost span{background:#e74c3c;color:#fff}
-  .personBox{position:absolute;border:3px solid #ffc107;border-radius:18px;box-shadow:0 0 18px 4px rgba(255,193,7,.45);cursor:pointer;pointer-events:auto}
+  .personBox{position:absolute;border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 18px 4px rgba(255,201,74,.45);cursor:pointer;pointer-events:auto}
   .personBox.dim{opacity:.35}
   .personBox.sel{border-color:#ffd54f;border-width:5px;opacity:1}
-  .personBox span{position:absolute;top:-24px;left:0;background:#ffc107;color:#2a0a68;font-size:16px;font-weight:800;padding:3px 8px;border-radius:5px;white-space:nowrap}
-  .personBox.sel span{background:#4b0082;color:#ffd54f}
+  .personBox span{position:absolute;top:-24px;left:0;background:var(--gold);color:#2a0a68;font-size:16px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .personBox.sel span{background:#4b0082;color:var(--gold-soft)}
   #personPicker{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .personChoice{min-width:112px;min-height:54px;font-weight:700}
   .personChoice .number{font-size:20px;font-weight:900;margin-right:5px}
-  .personChoice.sel{background:#4b0082;border-color:#ffc107;outline:2px solid #ffc107}
-  #detectionInfo{min-height:20px;color:#f3e9d2}
-  #trackStatus{font-size:13px;color:#f3e9d2}
-  .clipSidebar h2{font-size:17px;margin:0 0 8px}.clipTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
-  .clipTools input,.clipTools select{width:100%;min-width:0}.clipList{flex:1;min-height:70px;overflow-y:auto}
-  .clipTools .danger{border-color:#a84f4f;color:#ffb4b4}
-  .clipSidebar>.clipActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px -12px -12px;padding:8px 12px 8px;background:#2a1050;border-top:1px solid #6a1b9a;border-radius:0 0 9px 9px;position:sticky;bottom:0;z-index:2}
-  .clipSidebar>.clipActions button{padding:7px 6px;font-size:12px;line-height:1.15}
-  .clipEmpty{border:1px dashed #6a1b9a;border-radius:8px;padding:12px;background:#241040;color:#e8dcc0;font-size:13px;line-height:1.5}
-  .clipEmpty strong{display:block;margin-bottom:4px;color:#ffd54f;font-size:14px}.clipEmpty p{margin:0}.clipEmpty em{color:#ffd54f;font-style:normal;font-weight:700}
-  .clipCard{border:1px solid #6a1b9a;border-radius:8px;background:#241040;padding:8px;margin:7px 0;cursor:pointer}
-  .clipCard.selected{border:2px solid #ffc107;background:#4b0082}.clipCard-top{display:flex;gap:7px;align-items:center}
-  .clipThumb{position:relative;width:94px;height:58px;flex:none;background:#111 center/cover no-repeat;border-radius:5px;border:1px solid #444}
-  .clipNumber{position:absolute;left:4px;top:4px;background:#111d;color:#fff;padding:1px 5px;border-radius:4px;font-weight:800}
-  .clipTitle{width:100%;min-width:0}.clipTimes,.clipMeta{font-size:12px;color:#e8dcc0;margin-top:5px}
-  .clipActions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.clipActions button{padding:5px 7px;font-size:12px}.clipActions .reviewClipAction{border-color:#a98724;color:#ffe08a}.clipActions .approveClipAction{border-color:#43875a;color:#9ef0b1}
-  .clipCard:focus-visible{outline:3px solid #ffc107;outline-offset:2px}.clipMore{position:relative}.clipMore summary{cursor:pointer;padding:5px 8px;list-style:none}.clipMore summary::-webkit-details-marker{display:none}.clipMore[open]{border:1px solid #555;border-radius:6px;padding:4px}.clipMore button{margin:2px}
-  .clipActions label{display:flex;gap:4px;align-items:center;font-size:12px}
-  #appStatus{margin:0;max-height:65px;overflow:auto;flex:none}
-  .clipHelp{font-size:12px;color:#e8dcc0}.clipHelp summary{cursor:pointer;color:#ffd54f}
-  .timelinePanel{margin-top:10px;border-top:1px solid #41414b;padding-top:10px}
-  #rangeInstruction{min-height:21px;color:#d9d9e0;font-weight:600}
+  .personChoice.sel{background:linear-gradient(180deg,#ffd76a,#ffb300);border-color:#ffe08a;color:#2a0a68;outline:2px solid var(--gold)}
+  #detectionInfo{min-height:20px;color:var(--ink-dim)}
+  #trackStatus{font-size:13px;color:var(--ink-dim)}
+
+  .timelinePanel{margin-top:8px;border-top:1px solid #41414b;padding-top:8px}
+  #rangeInstruction{min-height:21px;color:#ded9ea;font-weight:700}
   #timelineWrap{height:58px;position:relative;margin:6px 32px 2px;touch-action:none;user-select:none}
-  #timelineTrack{position:absolute;left:0;right:0;top:25px;height:10px;background:#42424d;border-radius:6px;overflow:hidden}
-  #outsideBefore,#outsideAfter{position:absolute;top:0;bottom:0;background:#101015aa;pointer-events:none}
-  #outsideBefore{left:0}#outsideAfter{right:0}
-  #rangeHighlight{position:absolute;top:0;bottom:0;background:#ffc10788;border-top:2px solid #ffd54f;border-bottom:2px solid #ffd54f;pointer-events:none}
+  #timelineTrack{position:absolute;left:0;right:0;top:25px;height:12px;background:#3a2456;border:1px solid #4d2c74;border-radius:8px;overflow:hidden}
+  #outsideBefore,#outsideAfter{position:absolute;top:0;bottom:0;background:#0d0718cc;pointer-events:none}
+  #outsideBefore{left:0}
+  #outsideAfter{right:0}
+  #rangeHighlight{position:absolute;top:0;bottom:0;background:rgba(255,201,74,.55);border-top:2px solid var(--gold-soft);border-bottom:2px solid var(--gold-soft);pointer-events:none}
   #slider{position:absolute;inset:0;width:100%;height:58px;margin:0;opacity:.01;z-index:4;cursor:pointer}
-  #playhead{position:absolute;top:9px;bottom:6px;width:3px;background:#fff;box-shadow:0 0 0 1px #15151a;z-index:5;pointer-events:none;transform:translateX(-50%)}
-  .rangeMarker{position:absolute;top:9px;height:34px;min-width:54px;z-index:7;transform:translateX(-50%);font-weight:800;padding:4px 7px;border:2px solid #fff;border-radius:5px;cursor:ew-resize;touch-action:none}
-  #startMarker{background:#167a4c;color:#fff}#endMarker{background:#b75c16;color:#fff}
-  .rangeMarker[hidden]{display:none}.rangeMarker.activeMarker{box-shadow:0 0 0 3px #f4e4b6}.rangeMarker:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .rangeReadouts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;padding:5px 0}
-  .rangeReadouts span:nth-child(1){color:#8ce99e}.rangeReadouts span:nth-child(3){color:#ffc078}
-  .timelineControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  #addClip,#saveChanges{background:#ffc107;color:#2a0a68;font-weight:800;border-color:#ffd54f}
+  #playhead{position:absolute;top:9px;bottom:6px;width:3px;background:#fff;box-shadow:0 0 0 1px #15151a,0 0 10px rgba(255,255,255,.7);z-index:5;pointer-events:none;transform:translateX(-50%)}
+  .rangeMarker{position:absolute;top:9px;height:34px;min-width:54px;z-index:7;transform:translateX(-50%);font-weight:800;padding:4px 7px;border:2px solid #fff;border-radius:6px;cursor:ew-resize;touch-action:none}
+  #startMarker{background:#167a4c;color:#fff}
+  #endMarker{background:#b75c16;color:#fff}
+  .rangeMarker[hidden]{display:none}
+  .rangeMarker.activeMarker{box-shadow:0 0 0 3px #f4e4b6}
+  .rangeMarker:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .rangeReadouts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;padding:3px 0}
+  .rangeReadouts span:nth-child(1){color:var(--good)}
+  .rangeReadouts span:nth-child(3){color:#ffc078}
+  .timelineControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px}
   #saveChanges[hidden],#cancelChanges[hidden],#addClip[hidden]{display:none}
-  #clipName{max-width:220px}.savedClipLabel{font-weight:700;color:#e1c16e}
+  #clipName{max-width:220px}
+  .savedClipLabel{font-weight:700;color:#e9cd85}
   #cloudDest{flex:1;min-width:240px;max-width:430px}
-  .statusLine{font-size:12px;color:#ded5eb;min-height:20px}
-  .jumpChip{font-size:12px;padding:2px 8px}
-  .mutedSmall{font-size:12px;color:#ded5eb}
-  .approvalBadge{display:inline-block;border:1px solid #746482;border-radius:10px;padding:1px 6px;margin:2px 3px 2px 0;font-weight:700}.approvalBadge.approved{color:#8ce99e;border-color:#4e8a61}.approvalBadge.rejected{color:#ff8787;border-color:#9d4e4e}.clipActions .danger{border-color:#a84f4f;color:#ffb4b4}
-  dialog{background:#282830;color:#eee;border:1px solid #777;border-radius:10px;padding:20px;max-width:430px}
-  dialog::backdrop{background:#0009}.dialogActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
-  #outCanvas{background:#000;border:1px solid #444;max-height:320px;max-width:100%}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
-  .row label{color:#f3e9d2} input[type=range]{flex:1}
-  #log{white-space:pre-wrap;background:#111;border:1px solid #333;border-radius:6px;padding:8px;max-height:140px;overflow:auto;font-size:13px}
-  .clip{padding:8px;border:1px solid #444;border-radius:6px;margin:6px 0;cursor:pointer} .clip.sel{border-color:#ffc107}
-  progress{width:100%;accent-color:#ffc107} .warn{color:#ffd54f} .ok{color:#8ce99e}
+
+  .statusLine{font-size:12.5px;color:#ded5eb;min-height:20px}
+  .jumpChip{font-size:12px;padding:3px 9px}
+  .mutedSmall{font-size:12px;color:var(--muted)}
+  .approvalBadge{display:inline-block;border:1px solid #746482;border-radius:10px;padding:1px 7px;margin:2px 3px 2px 0;font-weight:700}
+  .approvalBadge.approved{color:var(--good);border-color:#4e8a61}
+  .approvalBadge.rejected{color:#ff8787;border-color:#9d4e4e}
+
+  dialog{background:linear-gradient(180deg,#2f1a52,#251240);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:430px;box-shadow:0 30px 60px -30px #000}
+  dialog::backdrop{background:#05010ad9}
+  .dialogActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+  /* The vertical preview takes the stage's place, so the timeline never moves */
+  #outputPreview{flex:1 1 0;min-height:200px;overflow:auto;padding:8px;border-radius:10px;background:#0b0514;border:1px solid var(--line-soft)}
+  #outCanvas{background:#000;border:1px solid #4b3268;border-radius:8px;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto}
+  #cropInfo{font-size:11.5px;color:var(--muted);margin-top:5px;text-align:center}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:7px 0}
+  .row label{color:var(--ink-dim)}
+  input[type=range]{flex:1;accent-color:var(--gold);min-width:90px}
+  .clip{padding:8px;border:1px solid #444;border-radius:6px;margin:6px 0;cursor:pointer}
+  .clip.sel{border-color:var(--gold)}
+  progress{width:100%;height:9px;accent-color:var(--gold);border-radius:999px}
+  .warn{color:var(--gold-soft)}
+  .ok{color:var(--good)}
+
+  /* ---------- Panel sidebar: one editor panel at a time ---------- */
+  .panelShell{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start}
+  .panelRail{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:5px;padding:5px;background:#1b0c33;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  .tabBtn{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:9.5px;font-weight:800;line-height:1.1;letter-spacing:.03em;text-align:center;transform:none;box-shadow:none}
+  .tabBtn .tabIco{font-size:15px;line-height:1}
+  .tabBtn:hover{background:#2a1150;color:var(--ink);border-color:var(--line);transform:none;box-shadow:none}
+  .tabBtn[aria-selected="true"]{background:linear-gradient(180deg,#ffd76a,#ffb300);color:#2a0a68;border-color:#ffe08a;box-shadow:0 10px 20px -14px rgba(255,179,0,.95)}
+  .tabBtn[aria-selected="true"]:hover{background:linear-gradient(180deg,#ffe089,#ffc21f);color:#24064f}
+  .tabBtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .panelStack{min-width:0}
+  .panelStack [role="tabpanel"]:focus{outline:none}
+  .panelStack [role="tabpanel"]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
+
+  /* Clip library: the filter block folds away so the library stays short */
+  .clipFilters{margin:6px 0;border:1px solid var(--line-soft);border-radius:10px;background:#220f3f;padding:0 9px}
+  .clipFilters>summary{cursor:pointer;list-style:none;padding:8px 0;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-soft);display:flex;justify-content:space-between;align-items:center}
+  .clipFilters>summary::-webkit-details-marker{display:none}
+  .clipFilters>summary::after{content:"▾";color:var(--muted);font-size:12px}
+  .clipFilters[open]>summary::after{content:"▴"}
+  .clipFilters .clipTools{margin:2px 0 9px}
+
+  /* Long option blocks fold away so a panel opens short */
+  .panelMore{margin:10px 0;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-4);padding:0 10px}
+  .panelMore>summary{cursor:pointer;list-style:none;padding:9px 0;font-size:12.5px;font-weight:800;color:var(--gold-soft);display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .panelMore>summary::-webkit-details-marker{display:none}
+  .panelMore>summary::after{content:"▾";color:var(--muted);font-size:12px}
+  .panelMore[open]{padding-bottom:8px}
+  .panelMore[open]>summary::after{content:"▴"}
+  .panelMore>p{font-size:13px}
+  .panelLead{font-size:13.5px;color:var(--ink-dim);margin:0 0 8px}
+
+  /* Controls shrink to the panel width instead of pushing the panel wider */
+  .controlColumn .row>label{min-width:0;max-width:100%}
+  .controlColumn .row>label:has(select){display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:1 1 120px;font-size:12.5px;color:var(--muted)}
+  .controlColumn .row>label>select,.controlColumn .row>select{min-width:0;max-width:100%}
+  .controlColumn .row>label>input:not([type=range]):not([type=checkbox]){max-width:100%}
+
+  /* ---------- Transcript and captions ---------- */
+  .capLabel{display:block;margin:10px 0 5px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+  #captionTranscript{min-height:88px}
+  .capGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}
+  .capField{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  .capField input{width:100%}
+  .capButtons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .capListHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+  #captionCount{background:rgba(255,201,74,.16);border:1px solid rgba(255,201,74,.42);border-radius:999px;padding:1px 8px;color:var(--gold-soft);font-size:11.5px}
+  .capList{max-height:min(260px,38vh);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .capRow{border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-4);padding:9px}
+  .capRow.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,201,74,.18)}
+  .capRowTop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
+  .capIndex{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:7px;background:rgba(255,201,74,.16);color:var(--gold-soft);font-size:11.5px;font-weight:800}
+  .capRowTop input[type=number]{width:76px;padding:5px 7px;font-size:12.5px}
+  .capArrow{color:var(--muted);font-size:12px}
+  .capMeta{font-size:11.5px;color:var(--muted);margin-left:auto}
+  .capRowTop button{padding:4px 8px;font-size:12px;border-radius:7px}
+  .capRow .capDel{border-color:#a84f4f;color:#ffb4b4;background:linear-gradient(180deg,#4a1e3a,#3a1730)}
+  .capRow textarea{min-height:46px;font-size:13px}
+  .capEmpty{border:1px dashed var(--line);border-radius:10px;padding:13px;background:var(--surface-4);color:var(--ink-dim);font-size:13px;line-height:1.55}
+  .capEmpty strong{display:block;margin-bottom:4px;color:var(--gold-soft);font-size:14px}
+  .capEmpty p{margin:0}
+  .capEmpty em{color:var(--gold-soft);font-style:normal;font-weight:800}
+
+  @media(max-width:960px){.editorShell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(360px,1fr) minmax(280px,.9fr);overflow-y:auto}.previewColumn{grid-column:1;grid-row:1}.controlColumn{grid-column:1;grid-row:2;overflow:visible}}
+  @media(max-width:760px){body{height:auto;min-height:100vh;overflow:auto}.wrap{overflow:visible}.editorShell{display:flex;flex-direction:column;overflow:visible}.clipSidebar{max-height:45vh}.previewColumn,.controlColumn{overflow:visible}h1{font-size:18px}.capGrid{grid-template-columns:1fr}
+    .panelShell{grid-template-columns:1fr;gap:6px}.panelRail{position:static;flex-direction:row;overflow-x:auto;padding:5px}.panelRail .tabBtn{flex:1 0 74px;flex-direction:row;justify-content:center;gap:5px;padding:8px 6px;font-size:11.5px}#stage{aspect-ratio:16/9;flex:none;min-height:0}.previewColumn .card{overflow:visible;height:auto}#panelLibrary .clipList{max-height:45vh}}
 </style>
 </head>
 <body>
 <header>
-  <h1>MercyCut Web v2 — Movement Clips</h1>
-  <p class="homTag">ACCI House of Mercy • Worship • Word • Wonder</p>
-  <button id="toggleHelp">Show instructions</button>
-  <button id="toggleTutorial">Watch tutorial</button>
-  <div id="tutorialText" hidden>
+  <div class="appBar">
+  <div class="brandRow">
+    <span class="brandMark" aria-hidden="true">▶</span>
+    <div class="brandText">
+      <h1>MercyCut Web v2 — Movement Clips</h1>
+      <p class="homTag">ACCI House of Mercy • Worship • Word • Wonder</p>
+    </div>
+  </div>
+  <div class="headerButtons">
+    <label class="filePick" title="Choose the video to cut">Video<input type="file" id="fileInput" accept="video/*,.mkv,.mov"></label>
+    <button id="saveProj">Save Project</button>
+    <label class="filePick" title="Open a saved MercyCut project">Project<input type="file" id="projInput" accept=".json,.mercycut"></label>
+    <button id="toggleHelp">Instructions</button>
+    <button id="toggleTutorial">Tutorial</button>
+  </div>
+  </div>
+  <div id="tutorialText" class="helpPanel" role="dialog" aria-label="Tutorial videos" hidden>
   <h2 style="margin-top:0">Tutorial for House of Mercy M&amp;M — watch first, then use the app below</h2>
   <p>Three short videos, made for the M&amp;M team. Videos do not load until you press play, so they do not slow the app down.</p>
   <h3>0. Simple Steps tutorial — 2 minutes 41 seconds (START HERE — for every age)</h3>
@@ -119,7 +316,7 @@
   <p><strong>Checklist:</strong> Upload in Chrome directly (not a preview panel) &bull; Pick ONE person &bull; Choose clip length &bull; Find Best Movement Clips &bull; Wait for 100% with no lost moments &bull; Tick your clips &bull; Save Picked Clips — Offline if you need to switch tabs &bull; Post the ORIGINAL file, 9:16 or 5:8.</p>
   <p class="warn">If you downloaded only this app file by itself, the videos above will not play — keep the two tutorial video files in the same folder as this file, or watch them on the MercyCut website where they are already included.</p>
   </div>
-  <div id="helpText" hidden>
+  <div id="helpText" class="helpPanel" role="dialog" aria-label="Instructions" hidden>
   <p style="max-width:900px">Simple flow, no prompt, no captions needed: 1. Upload a video. 2. Leave “Clip every person separately” ticked — each person on screen gets their own clip, as many people as your “clips in total” limit allows — or pick one person to follow. 3. Find the best movement clips. 4. Tick the clips you want and press Save Picked Clips.</p>
   <p style="max-width:900px">Your clips are saved automatically in this browser, so a refresh or a closed tab does not lose them — they come back when you reopen this page. The video file itself is not stored, so open the same video again to preview and export. Press Clear clips in the Clip Library to start a fresh session.</p>
   <p><strong>No Python. No install. No upload.</strong> Open this file in Chrome or Edge, pick a video from your computer, and edit it right in this tab. Your video never leaves this device — there is no server here to send it to.</p>
@@ -127,29 +324,7 @@
   </div>
 </header>
 <div class="wrap">
-  <div class="card">
-    <div class="row">
-      <label>Video file: <input type="file" id="fileInput" accept="video/*,.mkv,.mov"></label>
-      <button id="saveProj">Save Project</button>
-      <label>Open Project: <input type="file" id="projInput" accept=".json,.mercycut"></label>
-    </div>
-    <div id="info">No video loaded yet. Pick an MP4 livestream to begin.</div>
-  </div>
-
   <div class="editorShell">
-    <aside class="clipSidebar" aria-label="Clip library">
-      <h2>Clip Library <span id="clipCount">0</span></h2>
-      <div class="clipTools">
-        <input id="clipSearch" type="search" placeholder="Search clips" aria-label="Search clips">
-        <select id="clipSort" aria-label="Sort clips"><option value="created">Created order</option><option value="start">Start time</option><option value="duration">Duration</option></select>
-        <select id="clipFilter" aria-label="Filter by tracking status"><option value="all">All tracking statuses</option><option value="queued">Tracking queued</option><option value="in-progress">Tracking in progress</option><option value="ready">Tracking ready</option><option value="needs-review">Needs tracking review</option><option value="failed">Tracking failed</option><option value="no-person">No person in scene</option><option value="waiting-target">Select a person</option></select>
-        <select id="approvalFilter" aria-label="Filter by approval status"><option value="all">All approval states</option><option value="suggested">Suggested</option><option value="needs-review">Needs review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
-        <select id="exportFilter" aria-label="Filter export status"><option value="all">Any export status</option><option value="not-exported">Not exported</option><option value="exported">Exported</option><option value="failed">Export failed</option></select>
-      </div>
-      <div class="clipTools"><button id="selectAllClips">Select all</button><button id="deselectAllClips">Deselect all</button><button id="clearAllClips" class="danger" title="Remove every clip from this session. The video file on your computer is not changed.">Clear clips</button></div>
-      <div id="clipList" class="clipList" aria-live="polite"></div>
-      <div class="clipActions"><button id="approveSelectedClips">Approve Selected</button><button id="rejectSelectedClips" class="danger">Reject Selected</button><button id="exportSelectedClips">Export Selected Approved</button><button id="exportPickedClips" title="Export the clips you ticked, even if you have not watched and approved each one. Only clips with tracking ready are exported.">Save Picked Clips</button><button id="exportAllClips">Export All Approved</button></div>
-    </aside>
     <div class="previewColumn">
       <div class="card">
         <div id="stage">
@@ -158,6 +333,7 @@
           <div id="trackingOverlay"></div>
           <canvas id="trailCanvas"></canvas>
           <div id="cropBox" style="display:none"><span class="tag">CROP — drag me</span></div>
+          <div id="captionOverlay" aria-hidden="true"></div>
         </div>
         <div class="row">
           <button id="playBtn">▶ Play Video</button>
@@ -167,9 +343,6 @@
           <button id="toggleOutput" aria-pressed="false">Show vertical preview</button>
         </div>
         <div id="clipReviewStatus" class="statusLine" aria-live="polite">Tracking runs by itself — when a clip reaches 100% it is ready to tick and save.</div>
-        <div class="row"><button id="detectPeople">Find people again</button></div>
-        <div id="detectionInfo" aria-live="polite">Choose a video to find people in the current frame.</div>
-        <div id="personPicker" aria-label="People found in this frame"></div>
         <div id="outputPreview" style="display:none"><canvas id="outCanvas" width="360" height="640"></canvas><div id="cropInfo">Crop preview updates as you play or scrub.</div></div>
         <div class="timelinePanel">
           <div id="rangeInstruction" aria-live="polite">Move the playhead to the beginning, then set START.</div>
@@ -192,18 +365,50 @@
           </div>
           <input type="hidden" id="startIn"><input type="hidden" id="endIn">
           <div id="clipModeLabel" class="savedClipLabel" aria-live="polite">Creating a new clip</div>
-          <details class="clipHelp"><summary>Timeline tips</summary><p>Click the timeline to move the playhead and adjust the active marker. Click a marker to make it active. Hold Alt while clicking to set START, or Shift to set END. Drag either marker; markers stop before crossing each other. Press S and E at the playhead to set them. Arrow keys move a focused marker by 0.1 seconds; Shift plus an arrow moves it by 1 second.</p></details>
+          <details class="clipHelp"><summary>Timeline tips</summary><p>Click the timeline to move the playhead and adjust the active marker. Click a marker to make it active. Hold Alt while clicking to set START, or Shift to set END. Drag either marker; markers stop before crossing each other. Press S and E at the playhead to set them. Arrow keys move a focused marker by 0.1 seconds; Shift plus an arrow moves it by 1 second.</p><p>Tip: drag the gold box to frame the person. For movement, drag it at different times and click “Add Keyframe” — the crop glides between corrections.</p></details>
         </div>
-        <p>Tip: drag the gold box to frame the person. For movement, drag it at different times and click “Add Keyframe” — the crop glides between corrections.</p>
       </div>
     </div>
 
     <div class="controlColumn">
+      <div class="panelShell">
+      <nav class="panelRail" role="tablist" aria-label="Editor panels" aria-orientation="vertical">
+        <button type="button" class="tabBtn" id="tabClips" role="tab" aria-selected="true" aria-controls="panelClips" title="Find clips"><span class="tabIco" aria-hidden="true">✂</span><span>Find</span></button>
+        <button type="button" class="tabBtn" id="tabLibrary" role="tab" aria-selected="false" aria-controls="panelLibrary" tabindex="-1" title="Clip library"><span class="tabIco" aria-hidden="true">▤</span><span>Clips</span></button>
+        <button type="button" class="tabBtn" id="tabTrack" role="tab" aria-selected="false" aria-controls="panelTrack" tabindex="-1" title="Person and tracking"><span class="tabIco" aria-hidden="true">◉</span><span>Person</span></button>
+        <button type="button" class="tabBtn" id="tabSize" role="tab" aria-selected="false" aria-controls="panelSize" tabindex="-1" title="Output size"><span class="tabIco" aria-hidden="true">▣</span><span>Size</span></button>
+        <button type="button" class="tabBtn" id="tabExport" role="tab" aria-selected="false" aria-controls="panelExport" tabindex="-1" title="Export"><span class="tabIco" aria-hidden="true">⇩</span><span>Export</span></button>
+        <button type="button" class="tabBtn" id="tabCaptions" role="tab" aria-selected="false" aria-controls="panelCaptions" tabindex="-1" title="Transcript and captions"><span class="tabIco" aria-hidden="true">CC</span><span>Captions</span></button>
+      </nav>
+      <div class="panelStack">
+
+      <aside class="clipSidebar" id="panelLibrary" role="tabpanel" aria-labelledby="tabLibrary" aria-label="Clip library" tabindex="0">
+        <h2>Clip Library <span id="clipCount">0</span></h2>
+        <details class="clipFilters">
+          <summary>Search &amp; filters</summary>
+          <div class="clipTools">
+          <input id="clipSearch" type="search" placeholder="Search clips" aria-label="Search clips">
+          <select id="clipSort" aria-label="Sort clips"><option value="created">Created order</option><option value="start">Start time</option><option value="duration">Duration</option></select>
+          <select id="clipFilter" aria-label="Filter by tracking status"><option value="all">All tracking statuses</option><option value="queued">Tracking queued</option><option value="in-progress">Tracking in progress</option><option value="ready">Tracking ready</option><option value="needs-review">Needs tracking review</option><option value="failed">Tracking failed</option><option value="no-person">No person in scene</option><option value="waiting-target">Select a person</option></select>
+          <select id="approvalFilter" aria-label="Filter by approval status"><option value="all">All approval states</option><option value="suggested">Suggested</option><option value="needs-review">Needs review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+          <select id="exportFilter" aria-label="Filter export status"><option value="all">Any export status</option><option value="not-exported">Not exported</option><option value="exported">Exported</option><option value="failed">Export failed</option></select>
+          </div>
+        </details>
+        <div class="clipTools"><button id="selectAllClips">Select all</button><button id="deselectAllClips">Deselect all</button><button id="clearAllClips" class="danger" title="Remove every clip from this session. The video file on your computer is not changed.">Clear clips</button></div>
+        <div id="clipList" class="clipList" aria-live="polite"></div>
+        <div class="clipActions"><button id="approveSelectedClips">Approve Selected</button><button id="rejectSelectedClips" class="danger">Reject Selected</button><button id="exportSelectedClips">Export Selected Approved</button><button id="exportPickedClips" title="Export the clips you ticked, even if you have not watched and approved each one. Only clips with tracking ready are exported.">Save Picked Clips</button><button id="exportAllClips">Export All Approved</button></div>
+      </aside>
+      <div id="panelClips" role="tabpanel" aria-labelledby="tabClips" tabindex="0">
 
       <div class="card" id="movementCard">
-        <h3 style="margin-top:0">Find Best Movement Clips — no captions, no transcript, no prompt</h3>
+        <h3 style="margin-top:0">Find Best Movement Clips</h3>
+        <p class="panelLead">Finds where your person moves the most. Sound is ignored.</p>
+        <details class="panelMore"><summary>How it works — 4 steps</summary>
         <p>Movement means how far the person you picked moves — left, right, up, down — between samples. The app watches the whole video, measures movement in every window of the clip length you pick below, and picks the windows with the most movement. Singing, music, and quiet talking do not matter here, because we watch movement, not sound.</p>
         <p><b>Steps:</b> 1. Upload a video above. 2. In “Follow a person” below, click the person to follow (Person 1, 2, 3, or 4). If you do not pick one, it will pick the largest, most central person at the start — check it is the right person. 3. Press “Find Best Movement Clips” here. It will sample the video, find the best clips, and track the person in each one automatically. 4. When tracking hits 100%, the clip is ready to export — no Review click, no Approve click. Just tick the clips you want in My Clips and press “Save Picked Clips”, or press Export on a single clip. If a live Export comes out choppy (about 4 frames a second), press “Export Offline (smooth)” on that clip instead — it renders frame by frame at 30fps, slower to export, but smooth to watch.<br><b>More than one person on screen:</b> leave “Clip every person separately” ticked and the scanner follows each person on its own and cuts one clip per person. Everyone gets one clip before anyone gets a second one, but the total is still capped by “Find up to … clips in total”: if more people are on screen than that number, the people left over get no clip. Raise the limit before you scan if you want everyone covered. A moment only becomes a clip when that person is in the frame for the whole window, their head is inside the exported frame, and they actually move. Untick it if you only want the one person you picked.</p>
+        <p><b>Scanner skips empty places:</b> a window only becomes a clip if a person is found in at least 80% of its samples. Places with no one in the video are skipped completely — they never become clips.</p>
+        </details>
+        <details class="panelMore"><summary>Tracking speed &amp; smoothness</summary>
         <p><b>Tracking speed &amp; smoothness — click to change:</b> Pick a preset in one tap, or change the three settings below it yourself. Change these before you press Find Best Movement Clips. If clips are already tracked, change them then press “Retry Tracking for Clip” to re-track with the new settings.</p>
         <div class="row"><button id="movementPresetFastest">Fastest</button><button id="movementPresetFastSmooth">Fast &amp; Smooth</button><button id="movementPresetAccurate">Most Accurate</button><button id="movementPresetSmoothest">Smoothest</button><button id="movementPresetFinest">Finest (0.1s)</button></div>
         <div class="row"><label>Track check every <select id="movementTrackStep"><option value="0.033">Every frame (0.033s, very slow)</option><option value="0.1">0.1 seconds (very detailed, slow)</option><option value="0.5">0.5 seconds (most checks, slowest)</option><option value="1" selected>1 second (fast &amp; smooth)</option><option value="2">2 seconds (fastest, roughest)</option><option value="5">5 seconds (fastest, beta trail recommended)</option></select></label><label>Detection size <select id="movementTrackSize"><option value="640">640 (most accurate)</option><option value="512" selected>512 (balanced)</option><option value="384">384 (fastest)</option></select></label><label>Crop smoothness <input id="movementSmoothness" type="range" min="0" max="100" value="70" style="width:120px"> <span id="movementSmoothnessValue">70%</span></label></div>
@@ -211,20 +416,27 @@
         <div class="row"><label><input type="checkbox" id="betaMotionTrail"> Beta: Motion trail — faint gold line following direction (tracking view only, NOT in export)</label></div>
         <div id="trackingOverlayInfo" class="statusLine" aria-live="polite">Tracking boxes will appear on the video while tracking runs. Green = person found, red dashed = lost, holding last position.</div>
         <p style="font-size:0.9em">Fastest = fewest checks, quickest, crop may jump a bit. Fast &amp; Smooth = the balanced default. Most Accurate = checks every 0.5 seconds at full size, slowest, most precise. Smoothest = very smooth crop, but may lag a little if the person walks fast. Export itself is still real-time in a browser — a 2-minute clip takes about 2 minutes to save — that part cannot be sped up here without a different export tool.</p>
+        <div class="row"><button id="testOfflineExporter">Test offline exporter (loads it, no clip needed)</button></div>
+        </details>
         <div class="row"><label><input type="checkbox" id="movementAllPeople" checked> <span id="movementAllPeopleText">Clip every person separately — one video per person, up to the total clips set below</span></label></div>
         <div class="row"><label>Find up to <input id="movementCount" type="number" min="1" max="20" value="5" style="width:64px"> clips in total</label><label>Clip length <select id="movementClipLength"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="300">5 minutes</option></select></label><label>Check movement every <select id="movementSample"><option value="2">2 seconds (most accurate, slower)</option><option value="5" selected>5 seconds (balanced)</option><option value="10">10 seconds (fastest, rougher)</option></select></label><label>Skip first <input id="movementSkipMinutes" type="number" min="0" max="600" value="0" style="width:64px"> minutes</label></div>
         <div class="row"><button id="movementFind">Find Best Movement Clips</button><button id="movementStop" disabled>Stop Movement Search</button></div>
-        <p style="font-size:0.9em"><b>Scanner skips empty places:</b> a window only becomes a clip if a person is found in at least 80% of its samples. Places with no one in the video are skipped completely — they never become clips.</p>
-        <div class="row"><button id="testOfflineExporter">Test offline exporter (loads it, no clip needed)</button></div>
+        <details class="panelMore"><summary>Voice timing fix (lip sync)</summary>
         <h4 style="margin-bottom:0">Voice timing fix — for an original that is already out of sync</h4>
         <div class="row"><label>Audio delay <input id="audioDelayMs" type="range" min="-5000" max="5000" step="100" value="0" style="width:200px"> <span id="audioDelayLabel">0 ms — in sync</span></label><button id="audioDelayReset">Reset to 0</button></div>
         <p style="font-size:0.9em">If you hear the voice BEFORE the lips move, move the slider to + (this delays the voice). If you hear the voice AFTER the lips move — for example, 1 to 3 seconds late — move it to - (this brings the voice earlier). The slider goes up to 5 seconds either way. Set it once for that livestream, then use Export Offline (smooth) — the fix is applied there. Test it on one short clip first, and move it in 500 ms steps until the lips match. Live Export cannot shift audio cleanly in real time, so for a delayed original, always use Export Offline.</p>
+        </details>
+        <details class="panelMore"><summary>Logo &amp; person filter</summary>
         <p><b>Refine what counts as a person (logos):</b> Logos are usually small, in a corner, and never move. A real person is bigger and moves. Use these to stop logo hands being picked up as a person.</p>
         <div class="row"><label>Only pick people I am sure about <select id="personConfidence"><option value="0.5">50% sure (more people, more false logos)</option><option value="0.65" selected>65% sure (balanced)</option><option value="0.8">80% sure (only very sure people)</option></select></label><label>Minimum person size <select id="personMinSize"><option value="0">Any size</option><option value="medium" selected>Medium (at least 15% wide, 25% tall)</option><option value="large">Large (at least 25% wide, 40% tall)</option></select></label><label><input id="personIgnoreCorners" type="checkbox" checked> Ignore small people in corners (logos)</label></div>
+        </details>
         <div id="movementEstimate" class="statusLine" aria-live="polite">Load a video to see time estimates. Estimates update when you change any option above.</div>
         <div id="movementStatus" class="statusLine" aria-live="polite">Load a video, pick a person, then press Find Best Movement Clips. Clips will be about 2 minutes long (90 to 150 seconds).</div>
       </div>
-      <div class="card">
+      </div>
+
+      <div id="panelSize" role="tabpanel" aria-labelledby="tabSize" tabindex="0" hidden>
+      <div class="card" id="sizeCard">
         <h3 style="margin-top:0">Size</h3>
         <div class="row">
           <select id="preset">
@@ -248,29 +460,41 @@
         </div>
         <p>Aspect presets match the desktop app. 5:8 is 1080×1728, not 1080×1350 (that is 4:5).</p>
       </div>
-      <div class="card">
+      </div>
+
+      <div id="panelTrack" role="tabpanel" aria-labelledby="tabTrack" tabindex="0" hidden>
+      <div class="card" id="personCard">
         <h3 style="margin-top:0">Follow a person</h3>
-        <p class="warn">Numbered boxes show person detections on the current frame. Numbers are ordered from left to right and may change as you scrub.</p>
+        <div class="row"><button id="detectPeople">Find people again</button></div>
+        <div id="detectionInfo" aria-live="polite">Choose a video to find people in the current frame.</div>
+        <div id="personPicker" aria-label="People found in this frame"></div>
         <div id="selInfo" class="warn">No person selected. Click a numbered box or Person button under the video.</div>
         <div class="row"><button id="clearSel">Change person</button></div>
         <div class="row">
-          <button id="addKey">Add Keyframe (fix crop here)</button>
-          <button id="clearKeys">Clear Keyframes</button>
+          <button id="addKey" title="Fix the crop at the playhead">Add keyframe</button>
+          <button id="clearKeys" title="Remove every manual crop keyframe">Clear keyframes</button>
         </div>
         <div class="row">
-          <button id="autoTrack" title="Retry automatic tracking for the open clip">Retry Tracking for Clip</button>
-          <button id="stopTrack">Stop Tracking</button>
+          <button id="autoTrack" title="Retry automatic tracking for the open clip">Retry tracking</button>
+          <button id="stopTrack">Stop tracking</button>
         </div>
         <div class="row"><label for="trackingSmoothness">Crop smoothness <input id="trackingSmoothness" type="range" min="0" max="100" value="55"></label><span id="trackingSmoothnessValue">55%</span></div>
-        <div class="row"><label for="trackingDetail">Track every <select id="trackingDetail"><option value="frame" selected>frame (smoothest — slowest)</option><option value="0.1">0.1 s (very detailed)</option><option value="0.5">0.5 s (faster)</option><option value="1">1 s (fastest)</option></select></label><span class="statusLine">Every frame follows all 30 frames per second. Tracking keeps running when you switch tabs or minimise this window, and the person is retried on every frame before a moment is treated as empty.</span></div>
+        <div class="row"><label for="trackingDetail">Track every <select id="trackingDetail"><option value="frame" selected>frame (smoothest — slowest)</option><option value="0.1">0.1 s (very detailed)</option><option value="0.5">0.5 s (faster)</option><option value="1">1 s (fastest)</option></select></label></div>
+        <details class="panelMore"><summary>How tracking works &amp; privacy</summary>
+        <p class="warn">Numbered boxes show person detections on the current frame. Numbers are ordered from left to right and may change as you scrub.</p>
+        <p>Every frame follows all 30 frames per second. Tracking keeps running when you switch tabs or minimise this window, and the person is retried on every frame before a moment is treated as empty.</p>
         <p>Tracking follows the detected person whose centre is nearest to the last position. Each frame is tried twice — nearest match within 60% of the video width at 50% confidence, then a relaxed match within 90% at 35% — and any frame still empty is retried at full resolution before it counts as “no person”. A clip is only cut across moments where a person was found: footage where nobody is detected is trimmed off the ends, and a gap in the middle splits the clip into separate clips. Manual keyframes can still correct any sample.</p>
         <p>Privacy and downloads: your video stays in this tab. First use downloads MediaPipe's vision runtime from jsDelivr and the EfficientDet-Lite2 person model from Google; only video frames being analyzed are used locally. The page has no analytics or upload feature: a cloud link you paste is only opened in a new tab, and the clip is saved on your device for you to drop in. MediaPipe and the EfficientDet-Lite0 model are Apache-2.0.</p>
+        </details>
         <progress id="trackProgress" value="0" max="100"></progress>
         <div id="trackStatus" aria-live="polite">Tracking has not run for this clip.</div>
         <div id="lostJump" class="row" style="display:none"></div>
         <div id="keyList"></div>
       </div>
-      <div class="card">
+      </div>
+
+      <div id="panelExport" role="tabpanel" aria-labelledby="tabExport" tabindex="0" hidden>
+      <div class="card" id="exportCard">
         <h3 style="margin-top:0">Export</h3>
         <div class="row">
           <button id="exportSel" title="Export the selected clip">Export Selected Clip</button>
@@ -280,15 +504,53 @@
         <progress id="progress" value="0" max="100"></progress>
         <div class="row"><label><input type="checkbox" id="autoSaveClips"> Auto-save each clip as soon as its tracking finishes</label><button id="autoSaveFolder">Choose folder…</button></div>
         <div id="autoSaveWhere" class="statusLine">Auto-save is off. Press “Choose folder…” to write finished clips straight into a folder on this device (Chrome or Edge); otherwise they auto-download to Downloads.</div>
+        <details class="panelMore"><summary>Cloud folder (optional)</summary>
         <div class="row"><label>Cloud folder link <input type="url" id="cloudDest" placeholder="Paste a Google Drive, Dropbox or OneDrive folder link" autocomplete="off" spellcheck="false"></label><button id="cloudDestUse">Use this link</button><button id="cloudOpen" disabled>Open destination</button></div>
         <div class="row"><label><input type="checkbox" id="cloudSend" disabled> Open the cloud link after each clip is saved</label></div>
         <div id="cloudWhere" class="statusLine">Optional: paste a shared Google Drive, Dropbox, OneDrive or WeTransfer link. Finished clips are saved on this device as usual, and MercyCut opens that link in a new tab so you can drop each file straight in. A web page cannot sign in to Drive by itself, so MercyCut never uploads your video — the last drop is yours.</div>
+        </details>
+        <details class="panelMore"><summary>Export notes</summary>
         <div id="exportInfo">Exported files download to your Downloads folder. The browser chooses MP4 or WebM when supported; audio capture depends on the browser. Live export runs in real time, and this tab must stay in front — if you switch tabs, live export now pauses and resumes when you return. For switching tabs freely, use Export Offline (smooth), which is safe to switch tabs.</div>
+        </details>
         <div id="downloadArea"></div>
+      </div>
+      </div>
+
+      <div id="panelCaptions" role="tabpanel" aria-labelledby="tabCaptions" tabindex="0" hidden>
+        <div class="card">
+          <h3 style="margin-top:0">Transcript &amp; closed captions</h3>
+          <p>Paste the words, split them into timed captions, then download an <b>.srt</b> or <b>.vtt</b> file to upload beside your clip.</p>
+          <label class="capLabel" for="captionTranscript">Transcript</label>
+          <textarea id="captionTranscript" rows="4" placeholder="Paste or type the words in order. Punctuation helps the split: a caption usually breaks at a full stop."></textarea>
+          <div class="capGrid">
+            <label class="capField">From (seconds)<input id="captionFrom" type="number" min="0" step="0.1" value="0"></label>
+            <label class="capField">To (seconds)<input id="captionTo" type="number" min="0" step="0.1" value="0"></label>
+            <label class="capField">Characters per caption<input id="captionMaxChars" type="number" min="20" max="200" step="2" value="84"></label>
+          </div>
+          <div class="row capButtons">
+            <button type="button" id="captionSplit" title="Cut the transcript into captions between From and To">Split into captions</button>
+            <button type="button" id="captionAdd" title="Add an empty caption at the playhead">Add caption at playhead</button>
+            <button type="button" id="captionFromPlayhead" title="Use the playhead as the From time">Playhead → From</button>
+          </div>
+          <details class="panelMore"><summary>Download caption file or clear</summary>
+          <div class="row capButtons">
+            <button type="button" id="captionSrt">Download .srt</button>
+            <button type="button" id="captionVtt">Download .vtt</button>
+            <button type="button" id="captionClear" class="danger">Clear captions</button>
+          </div>
+          <div class="row"><label><input type="checkbox" id="captionOnVideo" checked> Show captions over the video while I check them</label></div>
+          <p class="mutedSmall">Captions are saved with the project. Burning them into the exported video is the next step.</p>
+          </details>
+          <div id="captionStatus" class="statusLine" aria-live="polite">No captions yet. The timing is a first pass — play back the first few lines and adjust any time that does not match the voice.</div>
+          <div class="capListHead"><span>Captions <span id="captionCount">0</span></span><span class="mutedSmall">start · end · words</span></div>
+          <div id="captionList" class="capList" aria-live="polite"></div>
+        </div>
+      </div>
+      </div>
       </div>
     </div>
   </div>
-  <div class="card" id="appStatus"><div id="log">Ready. Open a video to begin.</div></div>
+  <div class="card" id="appStatus"><div id="info">No video loaded yet. Pick an MP4 livestream to begin.</div><details class="statusLog"><summary>Activity log</summary><div id="log">Ready. Open a video to begin.</div></details></div>
 </div>
 <dialog id="unsavedDialog">
   <h3>Unsaved clip changes</h3><p id="unsavedMessage">You have changes to this clip.</p>
@@ -498,6 +760,7 @@ function drawPreview(){
     octx.drawImage(video, crop.x, crop.y, crop.w, crop.h, 0, 0, dispW, dispH);
   }
   $('cropInfo').textContent = 'Crop ' + crop.w + '×' + crop.h + ' at (' + crop.x + ', ' + crop.y + ') → ' + os.w + '×' + os.h + (crop.fill ? ' — blurred fill (target wider than source)' : '');
+  drawCaptionOnCanvas(octx, dispW, dispH, video.currentTime||0);
 }
 function seekTo(t){
   return new Promise(res => {
@@ -507,6 +770,239 @@ function seekTo(t){
     setTimeout(res, 1500); // safety: never hang forever on a seek
   });
 }
+
+// --- Transcript and closed captions ---
+// Captions live on the source video's own timeline, so one transcript can be checked
+// against the footage and downloaded as an .srt/.vtt that sits next to any clip.
+let captions=[];
+const CAPTION_LIMIT=600;
+let capActiveId=null;
+function newCaptionId(){return (globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():'cap-'+Date.now()+'-'+Math.random().toString(16).slice(2);}
+function capText(c){return String((c&&c.text)||'').replace(/\s+/g,' ').trim();}
+function captionSays(m){const el=$('captionStatus');if(el)el.textContent=m;}
+function normalizeCaptions(list){
+  return (Array.isArray(list)?list:[]).slice(0,CAPTION_LIMIT).map(c=>{
+    const start=Math.max(0,Number(c&&c.start)||0);
+    const end=Math.max(start+0.2,Number(c&&c.end)||start+3);
+    return {id:(c&&c.id)||newCaptionId(),start,end,text:capText(c)};
+  }).filter(c=>c.text).sort((a,b)=>a.start-b.start);
+}
+function activeCaptionAt(t){
+  const time=Number(t)||0;
+  for(const c of captions){if(time>=c.start-1e-6&&time<c.end)return c;}
+  return null;
+}
+function captionEdited(){captions=captions.slice(0,CAPTION_LIMIT);projectDirty=true;scheduleDraftSave();updateCaptionOverlay();}
+function updateCaptionOverlay(){
+  const box=$('captionOverlay');if(!box)return;
+  const show=$('captionOnVideo')&&$('captionOnVideo').checked;
+  const c=show?activeCaptionAt(video.currentTime||0):null;
+  const text=c?capText(c):'';
+  if(!text){box.classList.remove('on');if(box.textContent)box.textContent='';}
+  else{box.classList.add('on');if(box.textContent!==text)box.textContent=text;}
+  const id=c?c.id:null;
+  if(id!==capActiveId){
+    capActiveId=id;
+    document.querySelectorAll('.capRow').forEach(row=>row.classList.toggle('active',row.getAttribute('data-cap-id')===id));
+  }
+}
+function wrapCaptionWords(ctx,text,maxWidth){
+  const lines=[];let line='';
+  for(const word of text.split(' ')){
+    const test=line?line+' '+word:word;
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+// Drawn into the vertical preview so the caption can be checked against the crop.
+function drawCaptionOnCanvas(ctx,w,h,t){
+  if(!$('captionOnVideo')||!$('captionOnVideo').checked)return;
+  const c=activeCaptionAt(t);if(!c)return;
+  const text=capText(c);if(!text)return;
+  const size=Math.max(11,Math.round(h*0.042));
+  ctx.save();
+  ctx.font='800 '+size+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const lines=wrapCaptionWords(ctx,text,w*0.88);
+  const lineH=Math.round(size*1.25),padX=Math.round(size*0.55),padY=Math.round(size*0.38);
+  let widest=0;for(const l of lines)widest=Math.max(widest,ctx.measureText(l).width);
+  const boxW=Math.min(w*0.96,widest+padX*2),boxH=lines.length*lineH+padY*2;
+  const x=(w-boxW)/2,y=h-Math.round(h*0.06)-boxH;
+  ctx.fillStyle='rgba(11,5,20,0.72)';
+  if(typeof ctx.roundRect==='function'){ctx.beginPath();ctx.roundRect(x,y,boxW,boxH,Math.round(size*0.35));ctx.fill();}
+  else ctx.fillRect(x,y,boxW,boxH);
+  ctx.fillStyle='#fff';
+  lines.forEach((l,i)=>ctx.fillText(l,w/2,y+padY+lineH/2+i*lineH));
+  ctx.restore();
+}
+// Break a transcript into caption-sized pieces. A full stop is the strongest place to
+// break, then a comma or semicolon, then a space; a long sentence is never left as one
+// unreadable block.
+function splitTranscriptCues(text,maxChars){
+  const clean=String(text||'').replace(/\s+/g,' ').trim();
+  if(!clean)return [];
+  const sentences=clean.replace(/([.!?…])\s+/g,'$1\n').split('\n');
+  const out=[];
+  const add=s=>{s=s.trim();if(s)out.push(s);};
+  const splitLong=s=>{
+    let rest=s;
+    while(rest.length>maxChars){
+      const win=rest.slice(0,maxChars+1);
+      const punct=Math.max(win.lastIndexOf(', '),win.lastIndexOf('; '),win.lastIndexOf(': '));
+      let cut=punct>Math.floor(maxChars*0.55)?punct+1:win.lastIndexOf(' ');
+      if(cut<=0)cut=maxChars;
+      add(rest.slice(0,cut));
+      rest=rest.slice(cut).trim();
+    }
+    add(rest);
+  };
+  let buffer='';
+  for(const raw of sentences){
+    const s=raw.trim();if(!s)continue;
+    if(buffer&&buffer.length+1+s.length>maxChars){add(buffer);buffer='';}
+    if(s.length<=maxChars){buffer=buffer?buffer+' '+s:s;continue;}
+    if(buffer){add(buffer);buffer='';}
+    splitLong(s);
+  }
+  if(buffer)add(buffer);
+  return out;
+}
+function captionNumber(id,fallback){const el=$(id);const n=Number(el?el.value:NaN);return Number.isFinite(n)?n:fallback;}
+function splitTranscriptIntoCues(){
+  const maxChars=Math.max(20,Math.min(200,parseInt($('captionMaxChars').value)||84));
+  const chunks=splitTranscriptCues($('captionTranscript').value,maxChars);
+  if(!chunks.length){captionSays('Paste or type a transcript in the box above first, then press Split into captions.');return;}
+  if(captions.length&&!confirm('This replaces the '+captions.length+' caption(s) you have now with the transcript split. Continue?'))return;
+  const from=Math.max(0,captionNumber('captionFrom',0));
+  let to=captionNumber('captionTo',0);
+  if(!(to>from))to=Math.max(from+1,videoDuration()||from+1);
+  if(!(to>from)){captionSays('Set a From and To time that make sense — To has to be after From.');return;}
+  // Time is shared out by how long each line takes to read, so a long line stays up
+  // longer than a short one. It is a first pass, not speech recognition.
+  const total=chunks.reduce((n,s)=>n+Math.max(1,s.length),0);
+  let walked=0;
+  captions=chunks.map((text,i)=>{
+    const start=from+(to-from)*(walked/total);
+    walked+=Math.max(1,text.length);
+    const end=i===chunks.length-1?to:from+(to-from)*(walked/total);
+    return {id:newCaptionId(),start:Math.round(start*100)/100,end:Math.round(Math.max(start+0.3,end)*100)/100,text};
+  });
+  $('captionTo').value=to.toFixed(2);
+  renderCaptions();captionEdited();
+  captionSays('Made '+captions.length+' caption(s) between '+fmtFull(from)+' and '+fmtFull(to)+'. Timing is shared out by reading length, so play back the first few and drag any time that does not match the voice.');
+  log('Transcript split into '+captions.length+' caption(s).');
+}
+function addCaptionAtPlayhead(){
+  if(captions.length>=CAPTION_LIMIT){captionSays('That is the limit of '+CAPTION_LIMIT+' captions — delete a few first.');return;}
+  const t=Math.round(Math.max(0,video.currentTime||0)*100)/100;
+  const cue={id:newCaptionId(),start:t,end:Math.round((t+3)*100)/100,text:''};
+  captions.push(cue);
+  renderCaptions(cue.id);captionEdited();
+  captionSays('Caption added at '+fmtFull(t)+'. Type what is said, then set its end time.');
+}
+function renderCaptions(focusId){
+  const list=$('captionList');if(!list)return;
+  const rows=captions.slice().sort((a,b)=>a.start-b.start);
+  list.innerHTML='';
+  if(!rows.length){
+    const empty=document.createElement('div');empty.className='capEmpty';
+    empty.innerHTML='<strong>No captions yet.</strong><p>Paste a transcript above and press <em>Split into captions</em>, or press <em>Add caption at playhead</em> and type the words.</p>';
+    list.appendChild(empty);
+  }else rows.forEach((c,index)=>{
+    const row=document.createElement('div');row.className='capRow';row.setAttribute('data-cap-id',c.id);
+    const top=document.createElement('div');top.className='capRowTop';
+    const num=document.createElement('span');num.className='capIndex';num.textContent=String(index+1);
+    const start=document.createElement('input');start.type='number';start.step='0.1';start.min='0';start.className='capStart';
+    start.value=(Math.round(c.start*100)/100).toFixed(2);start.setAttribute('aria-label','Caption '+(index+1)+' start in seconds');
+    const arrow=document.createElement('span');arrow.className='capArrow';arrow.textContent='→';
+    const end=document.createElement('input');end.type='number';end.step='0.1';end.min='0';end.className='capEnd';
+    end.value=(Math.round(c.end*100)/100).toFixed(2);end.setAttribute('aria-label','Caption '+(index+1)+' end in seconds');
+    const meta=document.createElement('span');meta.className='capMeta';
+    const go=document.createElement('button');go.type='button';go.className='capGo';go.textContent='↦';go.title='Move the playhead to this caption';
+    const del=document.createElement('button');del.type='button';del.className='capDel';del.textContent='✕';del.title='Delete this caption';
+    top.append(num,start,arrow,end,meta,go,del);
+    const text=document.createElement('textarea');text.rows=2;text.className='capText';text.value=c.text;
+    text.placeholder='What is said in this caption';text.setAttribute('aria-label','Caption '+(index+1)+' text');
+    const refreshMeta=()=>{
+      const dur=Math.max(0.01,c.end-c.start),cps=capText(c).length/dur;
+      meta.textContent=dur.toFixed(1)+'s · '+Math.round(cps)+' chars/s';
+      meta.title=cps>20?'Fast for reading — aim for 15 to 20 characters a second.':'Timing looks readable.';
+    };
+    refreshMeta();
+    start.addEventListener('input',()=>{const v=Number(start.value);if(!Number.isFinite(v))return;c.start=Math.max(0,v);if(c.end<c.start+0.2)c.end=+(c.start+0.2).toFixed(2);refreshMeta();captionEdited();});
+    end.addEventListener('input',()=>{const v=Number(end.value);if(!Number.isFinite(v))return;c.end=Math.max(c.start+0.2,v);refreshMeta();captionEdited();});
+    text.addEventListener('input',()=>{c.text=text.value;refreshMeta();captionEdited();});
+    go.addEventListener('click',async()=>{if(!video.videoWidth)return;await seekTo(c.start);updateRangeUI();drawPreview();});
+    del.addEventListener('click',()=>{captions=captions.filter(x=>x.id!==c.id);renderCaptions();captionEdited();});
+    row.append(top,text);
+    list.appendChild(row);
+  });
+  if($('captionCount'))$('captionCount').textContent=String(rows.filter(c=>capText(c)).length);
+  updateCaptionOverlay();
+  if(focusId){const f=list.querySelector('[data-cap-id="'+focusId+'"] .capText');if(f)f.focus();}
+}
+function captionTimecode(t,sep){
+  const total=Math.max(0,t||0),ms=Math.round((total%1)*1000),s=Math.floor(total);
+  return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+sep+String(ms).padStart(3,'0');
+}
+function captionFileBody(kind){
+  const rows=captions.filter(c=>capText(c)).slice().sort((a,b)=>a.start-b.start);
+  const sep=kind==='vtt'?'.':',';
+  const nl=String.fromCharCode(10);
+  const body=rows.map((c,i)=>(i+1)+nl+captionTimecode(c.start,sep)+' --> '+captionTimecode(c.end,sep)+nl+capText(c)).join(nl+nl);
+  return (kind==='vtt'?'WEBVTT'+nl+nl:'')+body+nl;
+}
+function downloadCaptions(kind){
+  const rows=captions.filter(c=>capText(c));
+  if(!rows.length){captionSays('There are no captions to download yet.');return;}
+  const base=(sourceName?sourceName.replace(/\.[^.]+$/,''):'mercycut-captions').replace(/[^\w.-]+/g,'-');
+  const blob=new Blob([captionFileBody(kind)],{type:kind==='vtt'?'text/vtt':'application/x-subrip'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=base+'.'+kind;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  captionSays('Downloaded '+base+'.'+kind+' with '+rows.length+' caption(s). Upload that file next to the clip where you post it.');
+  log('Captions downloaded: '+base+'.'+kind+' ('+rows.length+' lines).');
+}
+const EDITOR_PANELS={clips:'panelClips',library:'panelLibrary',track:'panelTrack',size:'panelSize',export:'panelExport',captions:'panelCaptions'};
+function showEditorTab(name){
+  if(!EDITOR_PANELS[name])name='clips';
+  Object.keys(EDITOR_PANELS).forEach(key=>{
+    const panel=$(EDITOR_PANELS[key]),tab=$('tab'+key.charAt(0).toUpperCase()+key.slice(1));
+    if(panel)panel.hidden=key!==name;
+    if(tab){tab.setAttribute('aria-selected',String(key===name));tab.tabIndex=key===name?0:-1;}
+  });
+  const column=document.querySelector('.controlColumn');
+  if(column)column.scrollTop=0;
+}
+function panelNameFor(button){
+  const panelId=button&&button.getAttribute('aria-controls');
+  return Object.keys(EDITOR_PANELS).find(key=>EDITOR_PANELS[key]===panelId)||'clips';
+}
+if($('captionSplit'))$('captionSplit').addEventListener('click',splitTranscriptIntoCues);
+if($('captionAdd'))$('captionAdd').addEventListener('click',addCaptionAtPlayhead);
+if($('captionFromPlayhead'))$('captionFromPlayhead').addEventListener('click',()=>{$('captionFrom').value=(Math.round((video.currentTime||0)*100)/100).toFixed(2);captionSays('From set to the playhead, '+fmtFull(video.currentTime||0)+'.');});
+if($('captionSrt'))$('captionSrt').addEventListener('click',()=>downloadCaptions('srt'));
+if($('captionVtt'))$('captionVtt').addEventListener('click',()=>downloadCaptions('vtt'));
+if($('captionClear'))$('captionClear').addEventListener('click',()=>{
+  if(!captions.length){captionSays('There are no captions to clear.');return;}
+  if(!confirm('Remove all '+captions.length+' caption(s)? The transcript stays in the box above.'))return;
+  captions=[];renderCaptions();captionEdited();captionSays('Captions cleared.');
+});
+if($('captionOnVideo'))$('captionOnVideo').addEventListener('change',()=>{updateCaptionOverlay();drawPreview();});
+video.addEventListener('loadedmetadata',()=>{const to=$('captionTo');if(to&&!(Number(to.value)>0))to.value=(videoDuration()||0).toFixed(2);});
+document.querySelectorAll('.panelRail .tabBtn').forEach(button=>{
+  button.addEventListener('click',()=>showEditorTab(panelNameFor(button)));
+  button.addEventListener('keydown',event=>{
+    const moves={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1};
+    if(!(event.key in moves)&&event.key!=='Home'&&event.key!=='End')return;
+    event.preventDefault();
+    const tabs=[...document.querySelectorAll('.panelRail .tabBtn')];
+    const index=tabs.indexOf(button);
+    const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+moves[event.key]+tabs.length)%tabs.length;
+    tabs[next].focus();tabs[next].click();
+  });
+});
 
 // Drag crop box
 cropBox.addEventListener('pointerdown', e => {
@@ -575,6 +1071,7 @@ video.addEventListener('durationchange', () => {
 });
 video.addEventListener('timeupdate', () => {
   $('timeLabel').textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration||0);
+  updateCaptionOverlay();
   $('currentTimeReadout').textContent='PLAYHEAD '+fmtFull(video.currentTime||0);
   if(video.duration) $('slider').value = Math.round(video.currentTime/video.duration*1000);
   $('playhead').style.left=(video.duration?Math.max(0,Math.min(100,video.currentTime/video.duration*100)):0)+'%';
@@ -1836,7 +2333,7 @@ $('cancelExp').addEventListener('click', () => { exportStop = true; });
 $('saveProj').addEventListener('click', async () => {
   if(!await resolveUnsavedEdits())return;
   const savedClips=clips.map(c=>{const copy={...c};delete copy._thumbQueued;delete copy._thumbWorking;return copy;});
-      const data={app:'MercyCut Web',version:'1.9',sourceName:sourceName,sourceIdentity:sourceIdentity,sourceTrackingAnalysis:Array.from(sourceTrackingCache,([key,map])=>[key,Array.from(map.entries())]),trackingSmoothness:Number($('trackingSmoothness').value),clips:savedClips};
+      const data={app:'MercyCut Web',version:'1.9',sourceName:sourceName,sourceIdentity:sourceIdentity,sourceTrackingAnalysis:Array.from(sourceTrackingCache,([key,map])=>[key,Array.from(map.entries())]),trackingSmoothness:Number($('trackingSmoothness').value),clips:savedClips,captions:captions.filter(c=>capText(c))};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'MercyCut-Web-Project.json'; a.click();
   projectDirty=false;
@@ -1862,6 +2359,7 @@ function applyProjectData(d,opts={}){
         approvalState:['suggested','needs-review','approved','rejected'].includes(c.approvalState)?c.approvalState:'needs-review',approvedAt:c.approvedAt||null,rejectedAt:c.rejectedAt||null,creationMethod:c.creationMethod||'manual',exportOutdated:!!c.exportOutdated,
         sourceIdentity:c.sourceIdentity||d.sourceIdentity||'',trackingStatus:trackingValidated&&c.trackingStatus==='ready'?'ready':c.trackingStatus==='in-progress'?'needs-review':(['queued','waiting-target','ready','needs-review','failed','no-person'].includes(c.trackingStatus)?c.trackingStatus:((track.length)?'needs-review':'waiting-target')),trackingProgress:Number(c.trackingProgress)||0,trackingValidated,trackingError:String(c.trackingError||''),trackingTargetId:String(c.trackingTargetId||''),trackingRevision:Number(c.trackingRevision)||0,smoothness:Number.isFinite(c.smoothness)?c.smoothness:null,reviewPlaybackComplete:!!c.reviewPlaybackComplete,reviewPlaybackProgress:Number(c.reviewPlaybackProgress)||0
       };});
+      captions=normalizeCaptions(d.captions);
       projectDirty=false;
       if(d.settings&&typeof d.settings==='object'){
         for(const [id,value] of Object.entries(d.settings)){
@@ -1878,6 +2376,7 @@ function applyProjectData(d,opts={}){
       if(!restored && d.sourceName && d.sourceName !== sourceName) log('Warning: project was for "' + d.sourceName + '" but current video is "' + (sourceName||'none') + '". Times may not match — reopen the original video first.');
       if(curClip())loadClipToUI(curClip());
       renderClips();
+      renderCaptions();
       if(opts.autoQueue!==false){
         clips.filter(c=>!c.trackingValidated).forEach(queueClipTracking);
       } else {
@@ -1909,7 +2408,7 @@ $('projInput').addEventListener('change', async e => {
 // Only project data is stored on this device (clips, tracking and settings).
 // The video file itself is never stored, so you reopen the same video to continue.
 const DRAFT_KEY='mercycut-web-draft-v1';
-const DRAFT_SETTING_IDS=['preset','outW','outH','exportSize','trackingSmoothness','trackingDetail','movementTrackStep','movementTrackSize','movementSmoothness','movementCount','movementClipLength','movementSample','movementSkipMinutes','personConfidence','personMinSize','personIgnoreCorners','audioDelayMs','movementAllPeople'];
+const DRAFT_SETTING_IDS=['preset','outW','outH','exportSize','trackingSmoothness','trackingDetail','movementTrackStep','movementTrackSize','movementSmoothness','movementCount','movementClipLength','movementSample','movementSkipMinutes','personConfidence','personMinSize','personIgnoreCorners','audioDelayMs','movementAllPeople','captionTranscript','captionMaxChars','captionFrom','captionTo','captionOnVideo'];
 let draftTimer=null;
 function draftSnapshot(){
   const settings={};
@@ -1917,7 +2416,7 @@ function draftSnapshot(){
     const el=$(id); if(!el) continue;
     settings[id]=el.type==='checkbox'?el.checked:el.value;
   }
-  return {app:'MercyCut Web draft',savedAt:new Date().toISOString(),sourceName:sourceName,sourceIdentity:sourceIdentity,trackingSmoothness:Number($('trackingSmoothness').value),settings:settings,
+  return {app:'MercyCut Web draft',savedAt:new Date().toISOString(),sourceName:sourceName,sourceIdentity:sourceIdentity,trackingSmoothness:Number($('trackingSmoothness').value),settings:settings,captions:captions.filter(c=>capText(c)),
     clips:clips.map(c=>{const copy={...c};delete copy.thumbnail;delete copy._thumbQueued;delete copy._thumbWorking;return copy;})};
 }
 function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(err){} }
@@ -2235,7 +2734,7 @@ function movementClipLimit(){
 function updateAllPeopleCopy(){
   const el=$('movementAllPeopleText'), limit=movementClipLimit();
   if(!el) return;
-  el.textContent='Clip every person separately — one video per person, up to '+limit+' clip'+(limit===1?'':'s')+' in total. People beyond that limit get no clip, so raise “Find up to … clips in total” below to cover everyone.';
+  el.textContent='Clip every person separately — up to '+limit+' clip'+(limit===1?'':'s')+' in total.';
 }
 function updateMovementEstimate(){
   const el=$('movementEstimate');
@@ -2260,7 +2759,7 @@ function updateMovementEstimate(){
   const trackingEst=topN*trackingSamplesPerClip*perDetectSeconds(trackSize);
   const exportEst=topN*clipLengthEst;
   const total=movementEst+trackingEst+exportEst;
-  el.textContent='If several people are on screen, each one gets their own clip until the '+topN+'-clip total is used up, so tracking and saving multiply by the number of people who fit inside that limit. '+ 'Estimated time for this video ('+fmtDuration(fullDuration)+' long, skipping '+fmtDuration(skipStart)+'): Movement search ~'+fmtDuration(movementEst)+' ('+sampleCount+' samples) + Tracking ~'+fmtDuration(trackingEst)+' ('+topN+' clips × ~'+trackingSamplesPerClip+' checks) + Saving all clips ~'+fmtDuration(exportEst)+' (real time, '+fmtDuration(clipLengthEst)+' per clip) = about '+fmtDuration(total)+' if you save all '+topN+' clips. Saving only the clips you tick will be less. These are estimates — your computer speed will change them, and the timer while it runs will adjust to your actual speed.';
+  el.textContent='About '+fmtDuration(total)+' for this '+fmtDuration(fullDuration)+' video: finding ~'+fmtDuration(movementEst)+', tracking ~'+fmtDuration(trackingEst)+', saving all '+topN+' clips ~'+fmtDuration(exportEst)+'. Estimates only — your computer changes them, and each person on screen gets their own clip until the '+topN+'-clip limit is used up.';
   if(trackStep<=0.1) el.textContent+=' Warning: '+trackStep+'s means ~'+trackingSamplesPerClip+' checks per 2-min clip — very slow. Try one short clip first.';
 }
 ['movementCount','movementSample','movementSkipMinutes','movementTrackStep','movementTrackSize','movementSmoothness','movementClipLength'].forEach(id=>{
@@ -2434,7 +2933,7 @@ async function findBestMovementClips(){
         peopleReport+='; '+leftOut+' left out'+(why.length?': '+why.join('; '):'')+'';
       }
     }
-    $('movementStatus').textContent='Found '+added+' clip(s), about '+fmtDuration(clipLengthSel)+' each'+peopleReport+'. Now tracking the person in each one automatically — no captions. Wait for tracking to finish, then tick the clips you want and press Save Picked Clips.';
+    $('movementStatus').textContent='Found '+added+' clip(s), about '+fmtDuration(clipLengthSel)+' each'+peopleReport+'. Now tracking the person in each one automatically. Wait for tracking to finish, then tick the clips you want and press Save Picked Clips.';
     const trackStart=Date.now();
     const trackTimer=setInterval(()=>{
       const elapsed=(Date.now()-trackStart)/1000;
@@ -2504,6 +3003,7 @@ if(typeof video.requestVideoFrameCallback==='function'){
   video.requestVideoFrameCallback(onFrame);
 }
 setInterval(() => { if(!video.paused&&!document.hidden) drawPreview(); }, typeof video.requestVideoFrameCallback==='function'?400:100);
+renderCaptions();
 restoreDraft();
 </script>
 </body>
