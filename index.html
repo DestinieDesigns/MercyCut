@@ -891,9 +891,9 @@ stage.addEventListener('click', e => {
 });
 
 // --- Load video ---
-$('fileInput').addEventListener('change', async e => {
-  const f = e.target.files[0]; if(!f) return;
-  if(!await resolveUnsavedEdits()){e.target.value='';return;}
+async function loadSourceVideoFile(f){
+  if(!f) return false;
+  if(!await resolveUnsavedEdits()) return false;
   detectRequest++; clearTimeout(detectionTimer); durationRepairTried=false;
   // A selection belongs to its original source frame; retaining it for a new file is unsafe.
   candidates=[]; selectedPerson=null; selectedAnchor=null; selectedPersonNumber=null; detectedAt=null; manualCenter=null; cropWasDragged=false;
@@ -907,6 +907,11 @@ $('fileInput').addEventListener('change', async e => {
   video.src = URL.createObjectURL(f);
   video.load();
   log('Loaded: ' + f.name + ' (' + formatBytes(f.size) + ')');
+  return true;
+}
+$('fileInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  if(!await loadSourceVideoFile(f)) e.target.value='';
 });
 video.addEventListener('loadedmetadata', () => {
   // Some files (screen recordings and MediaRecorder WebM) report duration Infinity instead of a number.
@@ -2884,10 +2889,10 @@ function applyProjectData(d,opts={}){
       throw err;
     }
 }
-$('projInput').addEventListener('change', async e => {
-  const f = e.target.files[0]; if(!f) return;
-  if(!await resolveUnsavedEdits()){e.target.value='';return;}
-  if(projectDirty&&!confirm('This project has edits not yet saved to JSON. Open another project and discard those edits?')){e.target.value='';return;}
+async function openProjectFile(f){
+  if(!f) return false;
+  if(!await resolveUnsavedEdits()) return false;
+  if(projectDirty&&!confirm('This project has edits not yet saved to JSON. Open another project and discard those edits?'))return false;
   const r = new FileReader();
   r.onload = () => {
     let data=null;
@@ -2898,7 +2903,35 @@ $('projInput').addEventListener('change', async e => {
   };
   r.onerror = () => alert('That project file could not be read.');
   r.readAsText(f);
+  return true;
+}
+$('projInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  if(!await openProjectFile(f)) e.target.value='';
 });
+
+// --- Desktop shell (Electron) ---
+// The desktop app's File menu picks a file with the system dialog and sends the page a
+// one-off app:// URL for it. It is turned back into a File here and handed to exactly
+// the same functions the in-page file inputs use, so both versions behave alike.
+if(window.mercyCutDesktop&&typeof window.mercyCutDesktop.onOpenFile==='function'){
+  log('MercyCut desktop '+(window.mercyCutDesktop.version||'')+' - use File > Open Video (Ctrl/Cmd+O) for the system file picker.');
+  window.mercyCutDesktop.onOpenFile(async payload=>{
+    if(!payload||!payload.url)return;
+    try{
+      const response=await fetch(payload.url);
+      if(!response.ok)throw new Error('the desktop shell could not read that file ('+response.status+')');
+      const blob=await response.blob();
+      const file=new File([blob],payload.name||'video',{type:payload.type||blob.type||'video/mp4'});
+      const opened=payload.kind==='project'?await openProjectFile(file):await loadSourceVideoFile(file);
+      if(!opened)log('Desktop open was cancelled for '+file.name+'.');
+    }catch(err){
+      const message=(err&&err.message)||String(err);
+      log('Desktop open failed: '+message);
+      alert('Could not open that file: '+message);
+    }
+  });
+}
 
 // --- Automatic draft: a refresh, a crash or a closed tab does not lose your clips ---
 // Only project data is stored on this device (clips, tracking and settings).

@@ -1,6 +1,7 @@
-# MercyCut Web v2 — Movement Clips + Captions
+# MercyCut — Movement Clips + Captions
 
-Simple web app, no prompt needed.
+Simple app, no prompt needed. It runs in a browser (just `index.html`) or as a desktop
+application (see [Desktop application](#desktop-application)).
 
 1. Upload a video.
 2. Pick the person to follow (Person 1, 2, 3, or 4) — or leave "Clip every person separately" ticked.
@@ -72,6 +73,37 @@ can keep or move to another computer.
 Open `index.html` in Chrome directly (not in a preview panel).
 No video is uploaded — everything runs in the browser tab, except the first-time
 downloads of the person-detection model and (only if you use captions) the caption model.
+
+## Desktop application
+
+`index.html` on its own is the web version. The `desktop/` folder wraps the same page in a
+desktop window (Electron), so there is no browser tab to lose and files are picked with the
+system dialog:
+
+```
+npm install     # once - downloads Electron
+npm start       # runs the desktop app
+```
+
+- **File > Open Video…** (`Ctrl/Cmd+O`) and **File > Open Project…** (`Ctrl/Cmd+Shift+O`)
+  load the chosen file into the same page, so every feature behaves exactly as it does in
+  the browser, including the draft that is kept between launches.
+- **Save Project**, **Download .srt/.vtt** and both exporters still open the normal Save
+  dialog, because those still download from the page.
+- The window is its own secure origin (`app://mercycut`), not `file://`, which is what
+  MediaRecorder, FFmpeg.wasm and the person detector expect.
+
+Build an installer on the platform you want to ship to:
+
+```
+npm run dist:mac     # .dmg
+npm run dist:win     # .exe (NSIS installer)
+npm run dist:linux   # .AppImage
+```
+
+Installer output lands in `release/`. Nothing is uploaded from the app, but it still needs
+internet for the first-time downloads of the person-detection model, the caption model and
+the FFmpeg exporter, because those come from CDNs rather than being bundled.
 
 ## GitHub Pages
 
