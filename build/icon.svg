@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="MercyCut">
+  <title>MercyCut</title>
+  <!-- Source art for build/icon.png, build/icons/*.png and build/icon.ico.
+       Rendered at 16-1024 px; keep shapes bold enough to read at 16 px. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a1a7d"/>
+      <stop offset="0.55" stop-color="#2e1557"/>
+      <stop offset="1" stop-color="#1d0a38"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.16" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#glow)"/>
+
+  <!-- Crop marks: the clip is being cut out of a wider frame. -->
+  <g fill="none" stroke="#ffc107" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M136 240V136h104"/>
+    <path d="M784 136h104v104"/>
+    <path d="M888 784v104H784"/>
+    <path d="M240 888H136V784"/>
+  </g>
+
+  <!-- The vertical clip, cream card with the play mark in brand purple. -->
+  <rect x="332" y="192" width="360" height="640" rx="46" fill="#fdf6e3"/>
+  <path d="M452 392 452 632 628 512Z" fill="#4b0082"/>
+</svg>

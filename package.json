@@ -23,7 +23,8 @@
     "copyright": "Destinie Designs",
     "asar": false,
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "index.html",
@@ -32,6 +33,7 @@
       "package.json"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         "nsis"
       ]
@@ -41,12 +43,14 @@
       "allowToChangeInstallationDirectory": true
     },
     "mac": {
+      "icon": "build/icon.icns",
       "target": [
         "dmg"
       ],
       "category": "public.app-category.video"
     },
     "linux": {
+      "icon": "build/icons",
       "target": [
         "AppImage"
       ],

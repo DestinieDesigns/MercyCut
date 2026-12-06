@@ -101,9 +101,13 @@ npm run dist:win     # .exe (NSIS installer)
 npm run dist:linux   # .AppImage
 ```
 
-Installer output lands in `release/`. Nothing is uploaded from the app, but it still needs
-internet for the first-time downloads of the person-detection model, the caption model and
-the FFmpeg exporter, because those come from CDNs rather than being bundled.
+Installer output lands in `release/`. The app icon lives in `build/`: `icon.ico` for Windows,
+`icon.icns` for macOS and `build/icons/` (16–1024 px) for Linux, with `build/icon.svg` and
+`build/icon-mac.svg` as the source art if you ever want to change it.
+
+Nothing is uploaded from the app, but it still needs internet for the first-time downloads
+of the person-detection model, the caption model and the FFmpeg exporter, because those
+come from CDNs rather than being bundled.
 
 ## GitHub Pages
 
